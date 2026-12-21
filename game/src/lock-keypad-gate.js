@@ -14,7 +14,7 @@ export function drawKeypadGate(c,s){
   for(let i=0;i<6;i++){ const bx=x+34+i*46;
     c.beginPath(); c.moveTo(bx,y+16); c.lineTo(bx,y+150); c.stroke(); }
   c.fillStyle='#f4e3b2'; c.font='700 27px Georgia,serif'; c.textAlign='center';
-  c.fillText(s.gateOpen?'GATE OPEN':'BRASS GATE',x+w/2,y+152);
+  if(s.gateOpen) c.fillText('GATE OPEN',x+w/2,y+152);
   // crank hanging behind the bars until taken
   if(!s.inv.crank){
     c.globalAlpha=s.gateOpen?1:.45;

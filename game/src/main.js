@@ -2,7 +2,7 @@
 // session; actions only change state. Hints unlock after real stall:
 // six actions without a milestone, or 45 idle seconds. Press H.
 import {initialState,reduce} from './state-reducer.js';
-import {drawRoom} from './room-render.js';
+import {drawRoom,HINT_DISC,WAIT_DISC} from './room-render.js';
 import {keyAt,crankAt} from './lock-keypad-gate.js';
 import {chainAt} from './lock-chain-hoist.js';
 import {DIAL,LEVERS} from './lock-pressure-dial.js';
@@ -63,10 +63,18 @@ canvas.addEventListener('click',e=>{
   for(const lv of LEVERS)
     if(mx>lv.x&&mx<lv.x+lv.w&&my>lv.y&&my<lv.y+lv.h)
       return act({type:'sluice',mode:lv.mode});
-  const chain=chainAt(mx,my); if(chain) return act({type:'chain',chain});
+  // floating things first: at high water the key rides up into the
+  // chain tokens' band, and its click must win there
   const oil=oilPos(s), key=keyPos(s);
-  if(Math.abs(mx-oil.x)<56&&Math.abs(my-oil.y)<52) return act({type:'take-oil'});
-  if(Math.abs(mx-key.x)<64&&Math.abs(my-key.y)<56) return act({type:'take-key'});
+  if(!s.inv.key&&s.water>=55&&Math.abs(mx-key.x)<72&&Math.abs(my-key.y)<64)
+    return act({type:'take-key'});
+  if(!s.inv.oil&&s.water<=35&&Math.abs(mx-oil.x)<60&&Math.abs(my-oil.y)<56)
+    return act({type:'take-oil'});
+  if(Math.hypot(mx-HINT_DISC.x,my-HINT_DISC.y)<HINT_DISC.r+8)
+    return act({type:'hint',idle:performance.now()-lastProgressAt>45000});
+  if(Math.hypot(mx-WAIT_DISC.x,my-WAIT_DISC.y)<WAIT_DISC.r+8)
+    return act({type:'wait'});
+  const chain=chainAt(mx,my); if(chain) return act({type:'chain',chain});
   if(crankAt(mx,my)) return act({type:'take-crank'});
   if(mx>TABLE_BOX.x&&mx<TABLE_BOX.x+TABLE_BOX.w&&my>TABLE_BOX.y&&my<TABLE_BOX.y+TABLE_BOX.h)
     return act({type:'read-table'});

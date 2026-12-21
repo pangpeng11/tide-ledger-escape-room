@@ -36,8 +36,13 @@ export function drawPressureDial(c,s){
   c.moveTo(x-58,y-70); c.lineTo(x-18,y-26); c.lineTo(x+22,y-40);
   c.lineTo(x+58,y+6); c.moveTo(x-18,y-26); c.lineTo(x-6,y+34); c.stroke();
   c.fillStyle='#8a6d2f'; c.beginPath(); c.arc(x,y,14,0,Math.PI*2); c.fill();
-  c.fillStyle='#f7f0d8'; c.font='700 23px Georgia,serif'; c.textAlign='center';
-  c.fillText('SLUICE',x,y-r-28); c.textAlign='left';
+  // riveted plate: true rest pressure and true seal pressure. The
+  // needle at rest reads 1, so the gauge error is the player's to derive.
+  c.fillStyle='#2a2118'; roundRect(c,x-86,y-r-58,172,38,8); c.fill();
+  c.strokeStyle='#c9a227'; c.lineWidth=2; roundRect(c,x-86,y-r-58,172,38,8); c.stroke();
+  c.fillStyle='#f4e3b2'; c.font='700 21px Georgia,serif'; c.textAlign='center';
+  c.fillText('REST 3 \u00B7 SEAL 7',x,y-r-32); c.textAlign='left';
+  if(s.faults.leak) burstSeal(c,s);
   for(const lv of LEVERS) lever(c,lv,s.sluice===lv.mode);
 }
 function lever(c,lv,on){
@@ -46,4 +51,18 @@ function lever(c,lv,on){
   roundRect(c,lv.x,lv.y,lv.w,lv.h,10); c.stroke();
   c.fillStyle='#f7f0d8'; c.font='700 22px Georgia,serif'; c.textAlign='center';
   c.fillText(lv.label,lv.x+lv.w/2,lv.y+lv.h/2+8); c.textAlign='left';
+}
+
+// Permanent burst-seal indicator: a split pipe beside the gauge that
+// sprays for the rest of the run, so the fault is never forgotten.
+function burstSeal(c,s){
+  const x=306,y=470;
+  c.fillStyle='#24343c'; c.fillRect(x-14,y-70,28,150);
+  c.strokeStyle='#a3271f'; c.lineWidth=6;
+  c.beginPath(); c.moveTo(x-16,y-18); c.lineTo(x+16,y+6); c.stroke();
+  c.strokeStyle='rgba(160,230,235,.85)'; c.lineWidth=3;
+  for(let i=0;i<5;i++){ c.beginPath(); c.moveTo(x,y-8+i*4);
+    c.quadraticCurveTo(x+44,y-26+i*12,x+74,y+16+i*16); c.stroke(); }
+  c.fillStyle='#ff9d7a'; c.font='700 18px Georgia,serif'; c.textAlign='center';
+  c.fillText('SEAL BURST',x+8,y+104); c.textAlign='left';
 }

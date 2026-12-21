@@ -1,6 +1,9 @@
 // Pure reducer: every escape-room decision lives here, render only reads it.
-// Stall counts actions since the last milestone; small clicks do not reset
-// it, so a stuck keeper really can earn a hint (hints cost minutes).
+// Time is spent only on consequential acts: turning the dial, typing
+// digits, reading, and innocent clicks are free. Brute force is dear —
+// a wrong code costs 3 minutes, wrong pressure 2, a wrong chain 2.
+// Stall counts acts since the last milestone, so a stuck keeper can
+// really earn a hint (hints cost 3 minutes).
 import {KEYPAD_CODE,DIAL_TARGET,CHAIN_ORDER,TOTAL_MINUTES,needleReading}
   from './ledger-twelve-tides.js';
 import {risePerAction,sluiceDelta} from './faults-leak-jam-gauge.js';
@@ -13,118 +16,125 @@ export function initialState(){
     faults:{leak:false,jam:true,gauge:true},oiled:false,
     msg:'The tide is coming in. Read the room.',focus:'room',shake:0};
 }
-function tick(s,cost=1){
-  s.minutes-=cost; s.actions++; s.stall++;
+function minute(s){
+  s.minutes--;
   if(s.sluice==='drain') s.water-=sluiceDelta(s,'drain');
   else if(s.sluice==='flood') s.water+=sluiceDelta(s,'flood');
   else s.water+=risePerAction(s);
   s.water=Math.max(0,Math.min(100,s.water));
   if((s.water>=100||s.minutes<=0)&&!s.escaped) s.drowned=true;
-  return s;
 }
-function fail(s,msg){ s.fails++; s.shake=8; s.msg=msg; return tick(s); }
-function progress(s,msg){ s.msg=msg; return tick(s); }        // stall keeps counting
-function milestone(s,msg){ s.stall=0; s.msg=msg; return tick(s); }
+function spend(s,cost){ for(let i=0;i<cost&&!s.drowned;i++) minute(s); return s; }
+function refuse(s,msg){ s.msg=msg; s.shake=6; return s; }
+function blunder(s,msg,cost){ s.fails++; s.shake=8; s.stall++; s.msg=msg;
+  return spend(s,cost); }
+function act(s,msg,cost=1){ s.stall++; s.msg=msg; return spend(s,cost); }
+function milestone(s,msg,cost=1){ s.stall=0; s.msg=msg; return spend(s,cost); }
 
 export function reduce(state,action){
   const s=JSON.parse(JSON.stringify(state));
   if(s.escaped||s.drowned) return s;
+  if(action.type!=='focus'&&action.type!=='read-table') s.actions++;
   switch(action.type){
     case 'focus':
-      if(action.focus==='ledger'&&!s.inv.page){
-        s.msg='No page yet. The ledger is locked away.'; return s;
-      }
+      if(action.focus==='ledger'&&!s.inv.page)
+        return refuse(s,'No page yet. The ledger is locked away.');
       s.focus=action.focus; if(action.msg) s.msg=action.msg; return s;
     case 'read-table':
-      s.msg='Brass rings mark four numerals on the table.'; return s;
+      s.msg='Low water, high water. The gate counts the rise.'; return s;
     case 'key': {
-      if(s.gateOpen) return s;
+      if(s.gateOpen) return refuse(s,'The gate already stands open.');
       s.keypad=(s.keypad+action.digit).slice(-4);
-      if(s.keypad.length<4) return progress(s,'Brass keys click under your thumb.');
+      if(s.keypad.length<4){ s.stall++; s.msg='Brass keys click under your thumb.';
+        return s; }
       if(s.keypad===KEYPAD_CODE){
         s.gateOpen=true; s.inv.page=true;
         return milestone(s,'The gate sighs open. A ledger page, and the crank.');
       }
       s.keypad='';
-      return fail(s,'Wrong code. The table rings know better.');
+      return blunder(s,'Wrong code. The gate drinks three minutes.',3);
     }
     case 'dial': {
-      s.dial=Math.max(0,Math.min(10,s.dial+action.dir));
-      return progress(s,`The cracked needle trembles at ${needleReading(s.dial)}.`);
+      s.dial=Math.max(0,Math.min(10,s.dial+action.dir)); s.stall++;
+      s.msg=`The cracked needle trembles at ${needleReading(s.dial)}.`;
+      return s;
     }
     case 'sluice': {
       if(action.mode==='shut'){
-        s.sluice='shut'; return progress(s,'Sluice shut. The room holds its breath.');
+        if(s.sluice==='shut') return refuse(s,'The sluice is already shut.');
+        s.sluice='shut'; return act(s,'Sluice shut. The room holds its breath.');
       }
+      if(s.sluice===action.mode)
+        return refuse(s,'The sluice already runs that way.');
       if(s.dial===DIAL_TARGET){
         s.sluice=action.mode;
         return milestone(s,action.mode==='drain'
           ?'The seal sings. Water pulls away from the low shelf.'
           :'The seal sings. Water climbs toward the grate.');
       }
-      const far=Math.abs(s.dial-DIAL_TARGET)>=3;
-      if(far) s.faults.leak=true;
-      return fail(s,s.dial<DIAL_TARGET
-        ?(far?'Far too weak — a seal bursts! The room leaks now.'
-             :'The seal groans, hungry for more pressure.')
-        :(far?'Far too strong — a seal bursts! The room leaks now.'
-             :'The seal strains. Ease the pressure back.'));
+      if(Math.abs(s.dial-DIAL_TARGET)>=3&&!s.faults.leak){
+        s.faults.leak=true;
+        return blunder(s,'The seal bursts! Water finds a new way in.',2);
+      }
+      return blunder(s,'The seal refuses. The glass is lying somehow.',2);
     }
     case 'take-oil':
-      if(s.water<=25&&!s.inv.oil){ s.inv.oil=true;
-        return milestone(s,'Oil can taken from the low shelf.'); }
-      return fail(s,s.water>25?'The low shelf is under water. Drain first.'
-                               :'Already taken.');
+      if(s.inv.oil) return refuse(s,'The oil can is already in your satchel.');
+      if(s.water<=25){ s.inv.oil=true;
+        return milestone(s,'Something brass-coloured on the shelf: an oil can.'); }
+      return refuse(s,'The low shelf is still drowned. Nothing shows.');
     case 'take-key':
-      if(s.water>=70&&!s.inv.key){ s.inv.key=true;
-        return milestone(s,'The brass key floats into your hand.'); }
-      return fail(s,s.water<70?'The key sleeps in the grate, below the waterline.'
-                               :'Already taken.');
+      if(s.inv.key) return refuse(s,'The brass key is already in your satchel.');
+      if(s.water>=70){ s.inv.key=true;
+        return milestone(s,'The brass key rides the surface into your hand.'); }
+      return refuse(s,s.water>=55
+        ?'Something brass stirs below the surface, out of reach.'
+        :'The grate is dark and deep. Nothing shows.');
     case 'take-crank':
-      if(s.gateOpen&&!s.inv.crank){ s.inv.crank=true;
+      if(s.inv.crank) return refuse(s,'The crank is already in your satchel.');
+      if(s.gateOpen){ s.inv.crank=true;
         return milestone(s,'Crank handle taken from behind the gate.'); }
-      return fail(s,'Locked behind the brass gate.');
+      return refuse(s,'Locked behind the brass gate.');
     case 'oil-chain':
-      if(s.inv.oil&&!s.oiled){ s.oiled=true; s.faults.jam=false;
+      if(s.oiled) return refuse(s,'The chain already moves freely.');
+      if(s.inv.oil){ s.oiled=true; s.faults.jam=false;
         return milestone(s,'Oil drinks into the chain. It moves again.'); }
-      return fail(s,s.inv.oil?'Already oiled.':'The chain is jammed dry. It wants oil.');
+      return refuse(s,'The chain is jammed dry. It wants oil.');
     case 'chain': {
-      if(!s.oiled) return fail(s,'The hoist chain will not move. Jammed.');
-      if(!s.inv.key) return fail(s,'The hoist lock wants the brass key first.');
-      if(!s.inv.crank) return fail(s,'No crank, no hoist.');
+      if(!s.oiled) return refuse(s,'The hoist chain will not move. Jammed.');
+      if(!s.inv.key) return refuse(s,'The hoist lock wants a brass key first.');
+      if(!s.inv.crank) return refuse(s,'No crank, no hoist.');
       if(action.chain===CHAIN_ORDER[s.chainStep]){
         s.chainStep++;
         if(s.chainStep>=3){ s.escaped=true; s.stall=0;
-          s.msg='The hatch rolls open to grey sea light.'; return tick(s); }
+          s.msg='The hatch rolls open to grey sea light.'; return spend(s,1); }
         return milestone(s,`The ${action.chain} chain takes the strain.`);
       }
       s.chainStep=0;
-      return fail(s,'Wrong chain — the hoist resets. Read the marks on the page.');
+      return blunder(s,'Wrong chain — the hoist resets, and time with it.',2);
     }
     case 'hint': {
-      if(s.stall<6&&!action.idle){
-        s.msg='The keeper waits. Keep reading the room.'; return s;
-      }
-      s.hints++; s.stall=0; s.msg=hintFor(s); return tick(s,3);
+      if(s.stall<6&&!action.idle)
+        return refuse(s,'The keeper waits. Keep reading the room.');
+      s.hints++; s.stall=0; s.msg=hintFor(s); return spend(s,3);
     }
-    case 'wait': return progress(s,s.sluice==='flood'
+    case 'wait': return act(s,s.sluice==='flood'
       ?'Water climbs. Something brass stirs in the grate.'
       :s.sluice==='drain'?'Water pulls away from the low shelf.'
       :'You watch the water decide.');
     default: return s;
   }
 }
-// Hints point at the clue, never at the answer.
 export function hintFor(s){
-  if(!s.gateOpen) return 'Hint: brass rings, top to bottom.';
+  if(!s.gateOpen) return 'Hint: low to high, count each rise.';
   if(!s.inv.crank) return 'Hint: take what the gate was guarding.';
-  if(!s.inv.oil) return 'Hint: the page remembers where the needle sang.';
+  if(!s.inv.oil) return 'Hint: rest is three; what does the needle say?';
   if(!s.oiled) return 'Hint: a dry chain wants the oil can.';
-  if(!s.inv.key) return 'Hint: what the grate holds, high water lifts.';
-  return 'Hint: three marks, in the order their tides arrive.';
+  if(!s.inv.key) return 'Hint: what the grate hides, high water lifts.';
+  return 'Hint: match each engraving to the page, in tide order.';
 }
 export function grade(s){
   if(!s.escaped) return '—';
   const score=s.minutes*3-s.hints*12-s.fails*4;
-  return score>55?'S':score>35?'A':score>15?'B':'C';
+  return score>38?'S':score>24?'A':score>10?'B':'C';
 }

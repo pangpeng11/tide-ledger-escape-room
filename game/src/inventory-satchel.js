@@ -1,7 +1,7 @@
-// Inventory satchel along the floor: what you have found, in colour.
+// Inventory satchel along the floor, message on its lid: one surface.
 // Empty hooks stay dim so a filled cover reads at thumbnail size.
 import {roundRect} from './tide-clock.js';
-export const SATCHEL={x:340,y:700,w:600,h:92};
+export const SATCHEL={x:330,y:640,w:620,h:152};
 export const SLOTS=[
   {id:'oil',label:'OIL CAN'},{id:'key',label:'BRASS KEY'},
   {id:'page',label:'LEDGER PAGE'},{id:'crank',label:'CRANK'},
@@ -10,15 +10,24 @@ export function drawInventory(c,s){
   const {x,y,w,h}=SATCHEL;
   c.fillStyle='rgba(24,17,10,.94)'; roundRect(c,x,y,w,h,14); c.fill();
   c.strokeStyle='#c9a227'; c.lineWidth=3; roundRect(c,x,y,w,h,14); c.stroke();
+  // the message lives on the satchel lid: one bottom surface, not two panels
+  c.fillStyle='#f7f0d8'; c.textAlign='center';
+  let size=24; c.font=`600 ${size}px Georgia,serif`;
+  while(c.measureText(s.msg).width>w-48&&size>15){
+    size-=1; c.font=`600 ${size}px Georgia,serif`;
+  }
+  c.fillText(s.msg,x+w/2,y+36);
+  c.strokeStyle='rgba(201,162,39,.45)'; c.lineWidth=2;
+  c.beginPath(); c.moveTo(x+18,y+52); c.lineTo(x+w-18,y+52); c.stroke();
   SLOTS.forEach((sl,i)=>{
-    const sx=x+18+i*146, have=s.inv[sl.id];
-    c.fillStyle=have?'#274b3a':'#1a262c'; roundRect(c,sx,y+12,132,68,10); c.fill();
+    const sx=x+22+i*148, have=s.inv[sl.id];
+    c.fillStyle=have?'#274b3a':'#1a262c'; roundRect(c,sx,y+64,134,76,10); c.fill();
     c.strokeStyle=have?'#57e6a9':'#3d5a60'; c.lineWidth=2;
-    roundRect(c,sx,y+12,132,68,10); c.stroke();
+    roundRect(c,sx,y+64,134,76,10); c.stroke();
     c.globalAlpha=have?1:.35;
-    drawIcon(c,sl.id,sx+66,y+38);
+    drawIcon(c,sl.id,sx+67,y+94);
     c.textAlign='center'; c.fillStyle='#f7f0d8';
-    c.font='700 15px Georgia,serif'; c.fillText(sl.label,sx+66,y+72);
+    c.font='700 15px Georgia,serif'; c.fillText(sl.label,sx+67,y+132);
     c.globalAlpha=1;
   });
   c.textAlign='left';

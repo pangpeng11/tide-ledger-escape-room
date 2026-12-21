@@ -8,34 +8,41 @@ export const TIDES = [
   {name:'Oil Dark',     flow:1},  {name:'Key Water',    flow:2},
   {name:'Last Ledger',  flow:3},  {name:'Open Sea',     flow:3},
 ];
-export const TOTAL_MINUTES = 45;
+export const TOTAL_MINUTES = 32;
 export function tideIndex(minutesLeft){
   const elapsed = TOTAL_MINUTES - minutesLeft;
-  return Math.min(11, Math.max(0, Math.floor(elapsed / 4)));
+  return Math.min(11, Math.max(0, Math.floor(elapsed / 3)));
 }
 export function tideAt(minutesLeft){ return TIDES[tideIndex(minutesLeft)]; }
 export function tideName(minutesLeft){ return tideAt(minutesLeft).name; }
 
-// The keeper marked three chains beside three tides on the ledger page.
-// The hoist order is the order those tides arrive in — deduce it, don't copy it.
-export const CHAIN_MARKS = { ledger:3, bell:7, key:9 }; // tide indices
-export const CHAIN_ORDER = Object.keys(CHAIN_MARKS)
-  .sort((a,b)=>CHAIN_MARKS[a]-CHAIN_MARKS[b]);
+// Chain evidence is scattered on the objects themselves: each token is
+// engraved with a tide name (LOW LEDGER, DROWNED BELL, KEY WATER). The
+// ledger page only lists the twelve tides in arrival order; matching the
+// engravings to that list is the player's deduction.
+export const CHAIN_TIDES = { ledger:'Low Ledger', bell:'Drowned Bell', key:'Key Water' };
+export const CHAIN_ORDER = Object.keys(CHAIN_TIDES).sort((a,b)=>
+  TIDES.findIndex(t=>t.name===CHAIN_TIDES[a]) -
+  TIDES.findIndex(t=>t.name===CHAIN_TIDES[b]));
 
-// Tide table in plain sight: brass rings mark one numeral per row.
-// The keypad code is those numerals top to bottom; it is printed nowhere else.
+// Tide table in plain sight, no rings and no marked digits: each row is
+// low water then high water. The gate counts the rise — high minus low,
+// row by row — so the code must be computed, never read off.
 export const TIDE_TABLE = [
-  {label:'Slack', nums:['4','9'], ringed:0},
-  {label:'Mud',   nums:['2','1'], ringed:1},
-  {label:'Gate',  nums:['7','5'], ringed:0},
-  {label:'Brass', nums:['3','8'], ringed:0},
+  {label:'Slack', low:3, high:7},
+  {label:'Mud',   low:5, high:6},
+  {label:'Gate',  low:2, high:9},
+  {label:'Brass', low:4, high:7},
 ];
-export const KEYPAD_CODE = TIDE_TABLE.map(r=>r.nums[r.ringed]).join('');
+export const KEYPAD_CODE = TIDE_TABLE.map(r=>String(r.high-r.low)).join('');
 
-// Cracked gauge: the needle truly reads GAUGE_OFFSET low. The ledger page
-// remembers the needle reading at which the seal sang; the keeper must
-// turn the dial until the needle shows that reading again.
+// Cracked gauge: the needle truly reads GAUGE_OFFSET low. Nothing states
+// the offset. The dial plate is riveted REST 3 (true rest pressure) and
+// the needle sits at 1, so the error is there to derive; the page says
+// the seal holds at seven true. Seven minus the derived error is the
+// needle reading to aim for.
 export const GAUGE_OFFSET = 2;
-export const NEEDLE_SANG = 5;
-export const DIAL_TARGET = NEEDLE_SANG + GAUGE_OFFSET;
+export const REST_PRESSURE = 3;
+export const SEAL_PRESSURE = 7;
+export const DIAL_TARGET = SEAL_PRESSURE;
 export function needleReading(dial){ return Math.max(0, dial - GAUGE_OFFSET); }
