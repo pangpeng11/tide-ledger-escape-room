@@ -1,16 +1,16 @@
 // Pure reducer: every escape-room decision lives here, render only reads it.
 // Time is spent only on consequential acts: turning the dial, typing
 // digits, reading, and innocent clicks are free. Brute force is dear —
-// a wrong code costs 3 minutes, wrong pressure 2, a wrong chain 2.
+// a wrong code costs 3 minutes, wrong pressure 2, a wrong chain 4.
 // Stall counts acts since the last milestone, so a stuck keeper can
 // really earn a hint (hints cost 3 minutes).
-import {KEYPAD_CODE,DIAL_TARGET,CHAIN_ORDER,TOTAL_MINUTES,needleReading}
+import {KEYPAD_CODE,DIAL_TARGET,TOTAL_MINUTES,needleReading,chainOrderNow,inHoistBand,tideAt,TIDES,tideIndex}
   from './ledger-twelve-tides.js';
 import {risePerAction,sluiceDelta} from './faults-leak-jam-gauge.js';
 
 export function initialState(){
-  return {water:38,minutes:TOTAL_MINUTES,actions:0,fails:0,stall:0,hints:0,sealWarned:false,sealSolved:false,
-    keypad:'',gateOpen:false,dial:3,sluice:'shut',chainStep:0,
+  return {water:32,minutes:TOTAL_MINUTES,actions:0,fails:0,stall:0,hints:0,sealWarned:false,sealSolved:false,
+    keypad:'',gateOpen:false,dial:3,sluice:'shut',chainStep:0,chainPulled:[],
     escaped:false,drowned:false,
     inv:{oil:false,key:false,page:false,crank:false},
     faults:{leak:false,jam:true,gauge:true},oiled:false,
@@ -92,7 +92,7 @@ export function reduce(state,action){
     case 'take-key':
       if(s.inv.key) return refuse(s,'The brass key is already in your satchel.');
       if(s.water>=70){ s.inv.key=true;
-        return milestone(s,'Brass key taken. Shut the sluice, then pull in tide order.'); }
+        return milestone(s,'Brass key taken. Mind the brass band and the coming tide.'); }
       return refuse(s,s.water>=55
         ?'Something brass stirs below the surface, out of reach.'
         :'The grate is dark and deep. Nothing shows.');
@@ -107,27 +107,45 @@ export function reduce(state,action){
         return milestone(s,'Oil drinks into the chain. It moves again.'); }
       return refuse(s,'The chain is jammed dry. It wants oil.');
     case 'chain': {
+      // Earned: without the page the hoist will not answer at all, so
+      // no permutation guessed blind can ever open it.
+      if(!s.inv.page)
+        return refuse(s,'The hoist answers a page you have not earned.');
       if(!s.oiled) return refuse(s,'The hoist chain will not move. Jammed.');
       if(!s.inv.key) return refuse(s,'The hoist lock wants a brass key first.');
       if(!s.inv.crank) return refuse(s,'No crank, no hoist.');
-      if(action.chain===CHAIN_ORDER[s.chainStep]){
-        s.chainStep++;
+      if(!inHoistBand(s.water)){
+        s.chainPulled=[]; s.chainStep=0;
+        return blunder(s,'The hoist slips — water outside the brass band.',2);
+      }
+      const expected=chainOrderNow(s.minutes,s.chainPulled)[0];
+      if(action.chain===expected){
+        s.chainPulled.push(action.chain); s.chainStep=s.chainPulled.length;
         if(s.chainStep>=3){ s.escaped=true; s.stall=0;
           s.msg='The hatch rolls open to grey sea light.'; return spend(s,1); }
         return milestone(s,`The ${action.chain} chain takes the strain.`);
       }
-      s.chainStep=0;
-      return blunder(s,'Wrong chain — the hoist resets, and time with it.',2);
+      s.chainPulled=[]; s.chainStep=0;
+      return blunder(s,'Wrong chain for this tide — the hoist resets.',4);
     }
     case 'hint': {
       if(s.stall<6&&!action.idle)
         return refuse(s,'The keeper waits. Keep reading the room.');
       s.hints++; s.stall=0; s.msg=hintFor(s); return spend(s,3);
     }
-    case 'wait': return act(s,s.sluice==='flood'
-      ?'Water climbs. Something brass stirs in the grate.'
-      :s.sluice==='drain'?'Water pulls away from the low shelf.'
-      :'You watch the water decide.');
+    case 'wait': {
+      // Waiting is a decision: the sluice mode you leave running and
+      // the tide you wait into both change the water and the order
+      // the chains will answer in. The forecast is the price tag.
+      s.stall++; spend(s,1);
+      if(!s.drowned){
+        const now=tideAt(s.minutes);
+        const next=TIDES[Math.min(11,tideIndex(s.minutes)+1)];
+        const dir=s.sluice==='drain'?'falls':s.sluice==='flood'?'climbs':'creeps up';
+        s.msg=`${now.name}: water ${dir}. Next tide, ${next.name}.`;
+      }
+      return s;
+    }
     default: return s;
   }
 }
@@ -138,7 +156,7 @@ export function hintFor(s){
   if(!s.inv.oil) return 'Hint: drain until the low shelf stands clear.';
   if(!s.oiled) return 'Hint: a dry chain wants the oil can.';
   if(!s.inv.key) return 'Hint: what the grate hides, high water lifts.';
-  return 'Hint: match each engraving to the page, in tide order.';
+  return 'Hint: nearest named tide first, water in the brass band.';
 }
 export function grade(s){
   if(!s.escaped) return '—';

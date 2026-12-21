@@ -21,9 +21,26 @@ export function tideName(minutesLeft){ return tideAt(minutesLeft).name; }
 // ledger page only lists the twelve tides in arrival order; matching the
 // engravings to that list is the player's deduction.
 export const CHAIN_TIDES = { ledger:'Low Ledger', bell:'Drowned Bell', key:'Key Water' };
-export const CHAIN_ORDER = Object.keys(CHAIN_TIDES).sort((a,b)=>
-  TIDES.findIndex(t=>t.name===CHAIN_TIDES[a]) -
-  TIDES.findIndex(t=>t.name===CHAIN_TIDES[b]));
+// The final lock is earned and live: the hoist answers the nearest
+// named tide still to come from the tide on the clock right now, then
+// the next. Waiting changes the order. It only bites while the water
+// stands in the brass band on the depth pillar, so the keeper must
+// choose a sluice mode and a tide to wait for — guessing a fixed
+// permutation fails as the clock moves, and each wrong pull costs 4.
+export const HOIST_BAND = {low:55, high:88};
+export function chainOrderNow(minutesLeft, pulled=[]){
+  const now = tideIndex(minutesLeft);
+  return Object.keys(CHAIN_TIDES)
+    .filter(id=>!pulled.includes(id))
+    .sort((a,b)=>{
+      const da=(TIDES.findIndex(t=>t.name===CHAIN_TIDES[a])-now+12)%12;
+      const db=(TIDES.findIndex(t=>t.name===CHAIN_TIDES[b])-now+12)%12;
+      return da-db;
+    });
+}
+export function inHoistBand(water){
+  return water>=HOIST_BAND.low && water<=HOIST_BAND.high;
+}
 
 // Tide table in plain sight, no rings and no marked digits: each row is
 // low water then high water. The gate counts the rise — high minus low,
@@ -37,10 +54,9 @@ export const TIDE_TABLE = [
 export const KEYPAD_CODE = TIDE_TABLE.map(r=>String(r.high-r.low)).join('');
 
 // Cracked gauge: the needle truly reads GAUGE_OFFSET low. Nothing states
-// the offset. The dial plate is riveted REST 3 (true rest pressure) and
-// the needle sits at 1, so the error is there to derive; the page says
-// the seal holds at seven true. Seven minus the derived error is the
-// needle reading to aim for.
+// the offset. REST 3 is engraved on the gauge face (true rest pressure)
+// and the needle sits at 1, so the error is there to derive. The seal
+// pressure lives only on the earned page — one clue, one home.
 export const GAUGE_OFFSET = 2;
 export const REST_PRESSURE = 3;
 export const SEAL_PRESSURE = 7;

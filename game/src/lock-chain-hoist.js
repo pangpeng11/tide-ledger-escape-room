@@ -2,7 +2,7 @@
 // a carved token — bell, key, ledger. Pull them in the order their
 // tides arrive, as marked on the ledger page.
 import {roundRect} from './tide-clock.js';
-import {CHAIN_ORDER,CHAIN_TIDES} from './ledger-twelve-tides.js';
+import {CHAIN_TIDES,inHoistBand} from './ledger-twelve-tides.js';
 export const CHAINS=[
   {id:'bell',  x:520},
   {id:'key',   x:640},
@@ -29,7 +29,7 @@ export function drawChainHoist(c,s){
   if(s.escaped){ c.fillStyle='#f4e3b2'; c.font='700 30px Georgia,serif';
     c.textAlign='center'; c.fillText('HATCH OPEN',640,104); }
   CHAINS.forEach(ch=>{
-    const done=CHAIN_ORDER.indexOf(ch.id)<s.chainStep;
+    const done=(s.chainPulled||[]).includes(ch.id);
     c.strokeStyle=done?'#57e6a9':'#c8d8da'; c.lineWidth=4;
     for(let ly=92;ly<248;ly+=22){
       c.beginPath(); c.ellipse(ch.x,ly,8,12,0,0,Math.PI*2); c.stroke(); }
