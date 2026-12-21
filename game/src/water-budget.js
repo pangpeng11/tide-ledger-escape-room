@@ -49,11 +49,28 @@ export function drawDepthPillar(c,s){
     const y=waterTopY(mark);
     c.strokeStyle='#f7f0d8'; c.lineWidth=3;
     c.beginPath(); c.moveTo(x-20,y); c.lineTo(x+20,y); c.stroke();
-
+    // the shelf and key heights, labelled on the pillar itself
+    c.fillStyle='#f7f0d8'; c.font='700 16px Georgia,serif';
+    c.textAlign='center'; c.fillText(String(mark),x,y-8);
   }
   const py=waterTopY(s.water);
   c.fillStyle='#fff3cf'; c.beginPath();
   c.moveTo(x-18,py); c.lineTo(x-38,py-11); c.lineTo(x-38,py+11);
   c.closePath(); c.fill();
   c.textAlign='left';
+}
+
+// The waterline itself, redrawn over the room's objects with only a
+// whisper of tint: the level stays visible at flood height while
+// every label and inscription stays crisp and unwashable.
+export function drawWaterline(c,s,t){
+  const top=waterTopY(s.water);
+  c.fillStyle='rgba(64,190,200,.10)'; c.fillRect(0,top,1280,800-top);
+  c.strokeStyle='rgba(220,252,248,.95)'; c.lineWidth=3; c.beginPath();
+  for(let x=0;x<=1280;x+=32){ const y=top+Math.sin(x/90+t/700)*5;
+    x?c.lineTo(x,y):c.moveTo(x,y); }
+  c.stroke();
+  c.fillStyle='rgba(220,252,248,.8)';
+  for(let x=24;x<1280;x+=96){
+    c.beginPath(); c.arc(x,top+Math.sin(x/90+t/700)*5-3,3,0,Math.PI*2); c.fill(); }
 }

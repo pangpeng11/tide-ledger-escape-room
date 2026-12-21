@@ -27,11 +27,20 @@ export function drawInventory(c,s){
     c.strokeStyle=usable?'#f2c14e':have?'#57e6a9':'#3d5a60';
     c.lineWidth=usable?4:2;
     roundRect(c,sx,y+58,122,68,10); c.stroke();
-    // coloured silhouette of the thing itself, dim until found:
-    // seen, not read — no label text in the satchel at all
-    c.globalAlpha=have?1:.5;
-    drawIcon(c,sl.id,sx+61,y+92,have);
-    c.globalAlpha=1;
+    // an empty hook is just a hook; a found thing sits in the slot
+    // in full colour with a warm glow, so one found item reads at
+    // thumbnail size as proof of progress — no label text at all
+    if(have){
+      const gg=c.createRadialGradient(sx+61,y+92,6,sx+61,y+92,52);
+      gg.addColorStop(0,'rgba(242,193,78,.5)');
+      gg.addColorStop(1,'rgba(242,193,78,0)');
+      c.fillStyle=gg; roundRect(c,sx+4,y+62,114,60,10); c.fill();
+      drawIcon(c,sl.id,sx+61,y+92,have);
+    }else{
+      c.strokeStyle='#4a6a70'; c.lineWidth=4;
+      c.beginPath(); c.arc(sx+61,y+84,11,Math.PI*.15,Math.PI*1.25); c.stroke();
+      c.beginPath(); c.moveTo(sx+61,y+73); c.lineTo(sx+61,y+64); c.stroke();
+    }
   });
   c.textAlign='left';
 }

@@ -4,13 +4,27 @@
 import {roundRect} from './tide-clock.js';
 import {needleReading} from './ledger-twelve-tides.js';
 export const DIAL = {x:180,y:420,r:78};
+// Big turn arrows flanking the gauge: the affordance is the button.
+export const DIAL_ARROWS=[
+  {x:66,y:420,r:34,dir:-1,glyph:'\u2212'},
+  {x:294,y:420,r:34,dir:1,glyph:'+'},
+];
 export const LEVERS = [
-  {mode:'drain',x:28, y:522,w:116,h:44,label:'DRAIN'},
-  {mode:'shut', x:152,y:522,w:116,h:44,label:'SHUT'},
-  {mode:'flood',x:276,y:522,w:116,h:44,label:'FLOOD'},
+  {mode:'drain',x:24, y:514,w:120,h:54,label:'\u2193 DRAIN'},
+  {mode:'shut', x:152,y:514,w:116,h:54,label:'\u25A0 SHUT'},
+  {mode:'flood',x:276,y:514,w:120,h:54,label:'\u2191 FLOOD'},
 ];
 export function drawPressureDial(c,s){
   const {x,y,r}=DIAL;
+  // inscription engraved on the pipe plate over the gauge, carrying
+  // the ledger-page glyph: the page is this lock's clue, the needle
+  // is not to be trusted — the offset itself is never stated
+  c.fillStyle='#f2e6c4'; roundRect(c,x-152,y-r-52,20,26,3); c.fill();
+  c.strokeStyle='#8a6d2f'; c.lineWidth=2;
+  [-6,0,6].forEach(dy=>{ c.beginPath();
+    c.moveTo(x-147,y-r-39+dy); c.lineTo(x-137,y-r-39+dy); c.stroke(); });
+  c.fillStyle='#e8d9a8'; c.font='700 20px Georgia,serif'; c.textAlign='center';
+  c.fillText('TRUE REST \u00B7 FALSE NEEDLE',x+22,y-r-30);
   // iron pipe behind the gauge
   c.fillStyle='#24343c'; c.fillRect(x-26,y+r-6,52,66);
   c.fillStyle='#101d24'; c.beginPath(); c.arc(x,y,r+16,0,Math.PI*2); c.fill();
@@ -46,6 +60,24 @@ export function drawPressureDial(c,s){
   for(let i=0;i<3;i++){ const ha=i*Math.PI*2/3+s.dial*.35;
     c.beginPath(); c.moveTo(x-Math.cos(ha)*30,y-Math.sin(ha)*30);
     c.lineTo(x+Math.cos(ha)*30,y+Math.sin(ha)*30); c.stroke(); }
+  // turn arrows: brass discs with a curved arrow and a big sign,
+  // drawn over the water so they are never washed out
+  for(const ar of DIAL_ARROWS){
+    c.fillStyle='#2a2118'; c.beginPath(); c.arc(ar.x,ar.y,ar.r,0,Math.PI*2); c.fill();
+    c.strokeStyle='#f2c14e'; c.lineWidth=4;
+    c.beginPath(); c.arc(ar.x,ar.y,ar.r,0,Math.PI*2); c.stroke();
+    c.strokeStyle='#f7f0d8'; c.lineWidth=5; c.beginPath();
+    if(ar.dir>0) c.arc(ar.x,ar.y,19,-2.4,.9); else c.arc(ar.x,ar.y,19,Math.PI-0.9,Math.PI+2.4,true);
+    c.stroke();
+    const ha=ar.dir>0?.9:Math.PI-0.9;
+    const hx=ar.x+Math.cos(ha)*19, hy=ar.y+Math.sin(ha)*19;
+    c.fillStyle='#f7f0d8'; c.beginPath();
+    c.moveTo(hx,hy); c.lineTo(hx-11*ar.dir,hy-3); c.lineTo(hx-3*ar.dir,hy+11);
+    c.closePath(); c.fill();
+    c.font='700 30px Georgia,serif'; c.textAlign='center';
+    c.fillText(ar.glyph,ar.x,ar.y+11);
+  }
+  c.textAlign='left';
   if(s.faults.leak) burstSeal(c,s);
   for(const lv of LEVERS) lever(c,lv,s.sluice===lv.mode);
 }
@@ -53,8 +85,8 @@ function lever(c,lv,on){
   c.fillStyle=on?'#1d6b4f':'#24343c'; roundRect(c,lv.x,lv.y,lv.w,lv.h,10); c.fill();
   c.strokeStyle=on?'#57e6a9':'#8a6d2f'; c.lineWidth=3;
   roundRect(c,lv.x,lv.y,lv.w,lv.h,10); c.stroke();
-  c.fillStyle='#f7f0d8'; c.font='700 22px Georgia,serif'; c.textAlign='center';
-  c.fillText(lv.label,lv.x+lv.w/2,lv.y+lv.h/2+8); c.textAlign='left';
+  c.fillStyle='#f7f0d8'; c.font='700 24px Georgia,serif'; c.textAlign='center';
+  c.fillText(lv.label,lv.x+lv.w/2,lv.y+lv.h/2+9); c.textAlign='left';
 }
 
 // Permanent burst-seal indicator: a split pipe beside the gauge that

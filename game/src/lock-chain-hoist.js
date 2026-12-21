@@ -8,69 +8,101 @@ export const CHAINS=[
   {id:'key',   x:640},
   {id:'ledger',x:760},
 ];
+export const HATCH={x:380,y:34,w:520,h:478};
 export function drawChainHoist(c,s){
-  // hatch door in the arch
-  const hg=c.createLinearGradient(405,52,875,392);
-  hg.addColorStop(0,s.escaped?'#fff3cf':'#33454e');
-  hg.addColorStop(.55,s.escaped?'#cfe8d8':'#24363f');
-  hg.addColorStop(1,s.escaped?'#7fb8a4':'#1a2a33');
-  c.fillStyle=hg; roundRect(c,405,52,470,340,56); c.fill();
+  const {x,y,w,h}=HATCH;
+  // The hatch is the room's subject: a great arched timber door in a
+  // stone arch, chains hanging on its face, nothing covering it.
+  c.strokeStyle='#5a4632'; c.lineWidth=22;
+  c.beginPath(); c.arc(640,y+150,272,Math.PI,0); c.stroke();
+  c.strokeStyle='rgba(201,162,39,.75)'; c.lineWidth=5;
+  c.beginPath(); c.arc(640,y+150,286,Math.PI,0); c.stroke();
+  const hg=c.createLinearGradient(x,y,x+w,y+h);
+  hg.addColorStop(0,s.escaped?'#fff3cf':'#3a4f5a');
+  hg.addColorStop(.55,s.escaped?'#cfe8d8':'#263a44');
+  hg.addColorStop(1,s.escaped?'#7fb8a4':'#182830');
+  c.fillStyle=hg; roundRect(c,x,y,w,h,64); c.fill();
+  c.save(); roundRect(c,x,y,w,h,64); c.clip();
   if(s.escaped){
-    // sea light pours through the open hatch, ladder up into it
-    c.save(); roundRect(c,405,52,470,340,56); c.clip();
-    c.fillStyle='rgba(255,240,190,.55)';
-    c.beginPath(); c.moveTo(560,52); c.lineTo(720,52);
-    c.lineTo(900,392); c.lineTo(380,392); c.closePath(); c.fill();
-    c.strokeStyle='#3a2d1a'; c.lineWidth=9;
-    c.beginPath(); c.moveTo(612,392); c.lineTo(612,80);
-    c.moveTo(668,392); c.lineTo(668,80); c.stroke();
-    c.lineWidth=7;
-    for(let ry=120;ry<380;ry+=44){ c.beginPath();
-      c.moveTo(612,ry); c.lineTo(668,ry); c.stroke(); }
-    // doors swung wide against the frame
-    c.fillStyle='rgba(26,42,51,.92)';
-    c.beginPath(); c.moveTo(405,52); c.lineTo(478,86);
-    c.lineTo(478,358); c.lineTo(405,392); c.closePath(); c.fill();
-    c.beginPath(); c.moveTo(875,52); c.lineTo(802,86);
-    c.lineTo(802,358); c.lineTo(875,392); c.closePath(); c.fill();
-    c.restore();
-  }
-  // timber planks and iron bands: a door, not a panel
-  c.save(); roundRect(c,405,52,470,340,56); c.clip();
-  if(!s.escaped){
-  c.strokeStyle='rgba(10,20,26,.55)'; c.lineWidth=5;
-  for(let i=1;i<5;i++){ c.beginPath();
-    c.moveTo(405+i*94,52); c.lineTo(405+i*94,392); c.stroke(); }
-  c.fillStyle='rgba(24,17,10,.85)';
-  c.fillRect(405,124,470,28); c.fillRect(405,322,470,28);
-  c.fillStyle='#c9a227';
-  for(let i=0;i<6;i++) for(const by of [138]){
-    c.beginPath(); c.arc(452+i*76,by,6,0,Math.PI*2); c.fill(); }
+    // sea light pours through the open hatch; the ladder stands in
+    // the middle of it, wide and unhidden, chains gone slack above
+    c.fillStyle='rgba(255,240,190,.6)';
+    c.beginPath(); c.moveTo(545,y); c.lineTo(735,y);
+    c.lineTo(930,y+h); c.lineTo(350,y+h); c.closePath(); c.fill();
+    c.fillStyle='rgba(26,42,51,.94)';
+    c.beginPath(); c.moveTo(x,y); c.lineTo(x+86,y+44);
+    c.lineTo(x+86,y+h-44); c.lineTo(x,y+h); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(x+w,y); c.lineTo(x+w-86,y+44);
+    c.lineTo(x+w-86,y+h-44); c.lineTo(x+w,y+h); c.closePath(); c.fill();
+    c.strokeStyle='#2a2118'; c.lineWidth=13;
+    c.beginPath(); c.moveTo(598,y+h); c.lineTo(598,y+56);
+    c.moveTo(682,y+h); c.lineTo(682,y+56); c.stroke();
+    c.lineWidth=10;
+    for(let ry=y+104;ry<y+h-16;ry+=46){ c.beginPath();
+      c.moveTo(598,ry); c.lineTo(682,ry); c.stroke(); }
+  }else{
+    // timber planks, iron bands, hinges and rivets: a door, not a panel
+    c.strokeStyle='rgba(10,20,26,.6)'; c.lineWidth=5;
+    for(let i=1;i<6;i++){ c.beginPath();
+      c.moveTo(x+i*(w/6),y); c.lineTo(x+i*(w/6),y+h); c.stroke(); }
+    c.fillStyle='rgba(24,17,10,.88)';
+    c.fillRect(x,y+104,w,30); c.fillRect(x,y+h-118,w,30);
+    c.fillStyle='#c9a227';
+    for(let i=0;i<7;i++) for(const by of [y+119,y+h-103]){
+      c.beginPath(); c.arc(x+44+i*72,by,6,0,Math.PI*2); c.fill(); }
+    c.fillStyle='#101d24';
+    for(const hy of [y+150,y+h-190]){
+      c.fillRect(x+6,hy,64,22); c.fillRect(x+w-70,hy,64,22); }
+    // porthole of grey sea light high in the door
+    const pg=c.createRadialGradient(640,y+72,6,640,y+72,44);
+    pg.addColorStop(0,'rgba(220,245,240,.9)');
+    pg.addColorStop(1,'rgba(120,180,190,.25)');
+    c.fillStyle=pg; c.beginPath(); c.arc(640,y+72,34,0,Math.PI*2); c.fill();
+    c.strokeStyle='#8a6d2f'; c.lineWidth=7;
+    c.beginPath(); c.arc(640,y+72,34,0,Math.PI*2); c.stroke();
   }
   c.restore();
-  c.strokeStyle='#8a6d2f'; c.lineWidth=8; roundRect(c,405,52,470,340,56); c.stroke();
+  c.strokeStyle='#8a6d2f'; c.lineWidth=9; roundRect(c,x,y,w,h,64); c.stroke();
 
-  CHAINS.forEach(ch=>{
+  if(!s.escaped) CHAINS.forEach(ch=>{
     const done=(s.chainPulled||[]).includes(ch.id);
     c.strokeStyle=done?'#57e6a9':'#c8d8da'; c.lineWidth=4;
-    for(let ly=92;ly<248;ly+=22){
+    for(let ly=y+128;ly<y+272;ly+=22){
       c.beginPath(); c.ellipse(ch.x,ly,8,12,0,0,Math.PI*2); c.stroke(); }
-    drawToken(c,ch.id,ch.x,282,done);
+    drawToken(c,ch.id,ch.x,y+306,done);
     // evidence engraved on the token itself: a tide name to match
     // against the ledger page's list, in arrival order
-    c.fillStyle=done?'#57e6a9':'#e8d9a8'; c.font='700 25px Georgia,serif';
+    c.fillStyle=done?'#57e6a9':'#e8d9a8'; c.font='700 26px Georgia,serif';
     c.textAlign='center';
     const words=CHAIN_TIDES[ch.id].toUpperCase().split(' ');
-    c.fillText(words[0],ch.x,342); c.fillText(words[1],ch.x,372);
+    c.fillText(words[0],ch.x,y+366); c.fillText(words[1],ch.x,y+397);
   });
-  // Rules beam under the hatch: the second text surface in the room.
-  // Action-time and shortcuts are stated in the game, not the README.
-  c.fillStyle='#2a2118'; roundRect(c,405,404,470,58,8); c.fill();
-  c.strokeStyle='#8a6d2f'; c.lineWidth=3; roundRect(c,405,404,470,58,8); c.stroke();
-  c.fillStyle='#f4e3b2'; c.font='700 21px Georgia,serif'; c.textAlign='center';
-  c.fillText('EVERY ACT COSTS A MINUTE',640,428);
-  c.font='600 19px Georgia,serif'; c.fillStyle='#9fd8d2';
-  c.fillText('Z X C sluice \u00B7 A S D chains \u00B7 H hint \u00B7 W wait \u00B7 L page',640,452);
+  // progress medallions on the arch: gate, seal, hoist — big filled
+  // discs as each lock falls, hollow while it still holds
+  const locks=[s.gateOpen,s.sealSolved,s.escaped];
+  locks.forEach((done,i)=>{
+    const mx=560+i*80, my=y+24;
+    c.fillStyle=done?'#57e6a9':'#182830';
+    c.beginPath(); c.arc(mx,my,23,0,Math.PI*2); c.fill();
+    c.strokeStyle='#f2c14e'; c.lineWidth=4;
+    c.beginPath(); c.arc(mx,my,23,0,Math.PI*2); c.stroke();
+    c.fillStyle=done?'#10262f':'#e8d9a8';
+    c.font='700 24px Georgia,serif'; c.textAlign='center';
+    c.fillText(done?'\u2713':String(i+1),mx,my+9);
+  });
+  if(!s.escaped){
+    // inscription carved in the hatch's bottom rail, carrying the
+    // clock glyph: it points at the tide clock and the brass band,
+    // and states the operation without naming any order
+    c.strokeStyle='#e8d9a8'; c.lineWidth=3;
+    c.beginPath(); c.arc(478,y+h-42,15,0,Math.PI*2); c.stroke();
+    c.beginPath(); c.moveTo(478,y+h-42); c.lineTo(478,y+h-53);
+    c.moveTo(478,y+h-42); c.lineTo(487,y+h-37); c.stroke();
+    c.fillStyle='#e8d9a8'; c.font='700 25px Georgia,serif'; c.textAlign='center';
+    c.fillText('NEAREST NAME FIRST',648,y+h-33);
+    c.fillStyle='#c9a227'; c.fillRect(792,y+h-58,14,34);
+    c.fillStyle='#57e6a9'; c.fillRect(792,y+h-46,14,12);
+  }
   c.textAlign='left';
 }
 function drawToken(c,id,x,y,done){
@@ -93,6 +125,6 @@ function drawToken(c,id,x,y,done){
 }
 export function chainAt(mx,my){
   for(const ch of CHAINS)
-    if(mx>ch.x-58&&mx<ch.x+58&&my>230&&my<392) return ch.id;
+    if(mx>ch.x-58&&mx<ch.x+58&&my>250&&my<450) return ch.id;
   return null;
 }

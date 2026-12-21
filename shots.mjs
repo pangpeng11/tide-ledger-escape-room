@@ -55,7 +55,7 @@ if(s.minutes!==29) process.exit(1);
 await page.goto(`http://127.0.0.1:${port}/index.html?still=1`);
 // hint: six non-milestone actions, then the HINT disc must grant a paid hint
 for(let i=0;i<6;i++) await page.keyboard.press(i%2?'ArrowLeft':'ArrowRight');
-await click(96,720);
+await click(108,731);                 // ? HINT button
 s=await state();
 console.log('hint after stall:',s.hints===1,'minutes',s.minutes);
 if(s.hints!==1) process.exit(1);
@@ -83,14 +83,15 @@ if(f2>f1*1.8+10) process.exit(1);
 
 // --- the real playthrough that becomes the screenshots ---
 await page.goto(`http://127.0.0.1:${port}/index.html?still=1`);
-await shot('1-cover.jpg');            // initial locked room, one giant hatch
 await click(180,150);                 // read the tide table: count the rises
 await page.keyboard.type('4173');     // gate opens, page earned
 await page.keyboard.press(' ');       // space: take the crank
-for(let i=0;i<4;i++) await click(240,420); // dial right cheek: needle 1 -> 5
+await shot('1-cover.jpg');            // cover: hatch subject, first lock
+                                      // fallen, page+crank glowing found
+for(let i=0;i<4;i++) await click(294,420); // dial + arrow: needle 1 -> 5
 s=await state();
 console.log('needle check dial',s.dial,'crank',s.inv.crank);
-await click(90,544);                  // DRAIN lever, above the waterline
+await click(84,541);                  // \u2193 DRAIN button
 for(let i=0;i<6&&(await state()).water>25;i++) await page.keyboard.press('w');
 await page.keyboard.press(' ');       // space: take the oil
 await click(437,738);                 // satchel oil slot: oil the chain

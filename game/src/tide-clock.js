@@ -16,10 +16,17 @@ export function drawTideClock(c,s){
   c.fillText('MINUTES',x,y+36);
   c.font='700 21px Georgia,serif'; c.fillStyle='#9fd8d2';
   c.fillText(tideAt(s.minutes).name.toUpperCase(),x,y+r+32);
-  // flow pips: how hard this tide pushes the water, seen not read
+  // flow chevrons: how hard this tide pushes the water, seen not
+  // read — chevrons, so they never read as progress dots
   const flow=tideAt(s.minutes).flow;
-  for(let i=0;i<4;i++){ c.fillStyle=i<=flow?'#57e6a9':'rgba(159,216,210,.25)';
-    c.beginPath(); c.arc(x-27+i*18,y+r+52,6,0,Math.PI*2); c.fill(); }
+  c.lineWidth=5; c.lineCap='round';
+  for(let i=0;i<4;i++){
+    c.strokeStyle=i<=flow?'#57e6a9':'rgba(159,216,210,.25)';
+    const cx=x-30+i*20, cy=y+r+50;
+    c.beginPath(); c.moveTo(cx-7,cy+6); c.lineTo(cx,cy-6);
+    c.lineTo(cx+7,cy+6); c.stroke();
+  }
+  c.lineCap='butt';
   c.textAlign='left';
 }
 export function roundRect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y);

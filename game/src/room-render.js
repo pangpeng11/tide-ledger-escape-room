@@ -1,30 +1,34 @@
 // One room in a single frame: a stone lock-keeper's chamber with side
-// walls and a plank floor. Three text surfaces, honestly counted:
-// tide table carving, rules beam, satchel lid. Everything else is a
-// physical object with engravings: hatch, chains, gate, gauge, clock.
+// walls and a plank floor, the great hatch as its subject. Text
+// panels on the cover, honestly counted: the tide-table slab and the
+// satchel lid — two. Everything else is a physical object carrying a
+// short engraved inscription or a labelled button: hatch, chains,
+// gate, gauge, clock. Water is drawn behind the objects and only its
+// line crosses them, so no label is ever washed out.
 import {drawTideClock,roundRect} from './tide-clock.js';
 import {drawTideTable} from './clue-tide-table.js';
 import {drawPressureDial} from './lock-pressure-dial.js';
 import {drawKeypadGate} from './lock-keypad-gate.js';
 import {drawChainHoist} from './lock-chain-hoist.js';
 import {drawInventory} from './inventory-satchel.js';
-import {drawWater,drawDepthPillar,keyPos,oilPos} from './water-budget.js';
+import {drawWater,drawWaterline,drawDepthPillar,keyPos,oilPos} from './water-budget.js';
 import {TIDES} from './ledger-twelve-tides.js';
 import {grade as gradeOf} from './state-reducer.js';
 
 export function drawRoom(c,s,t){
   chamber(c,s);
+  drawWater(c,s,t);          // behind every object: labels stay crisp
   drawTideTable(c,s);
   drawChainHoist(c,s);
   drawPressureDial(c,s);
   drawKeypadGate(c,s);
   drawTideClock(c,s);
   shelfAndGrate(c,s,t);
-  drawWater(c,s,t);
+  drawWaterline(c,s,t);      // only the line crosses the room
   drawDepthPillar(c,s);
   floatingThings(c,s,t);
   drawInventory(c,s);
-  hintWaitDiscs(c,s);
+  actionButtons(c,s);
   if(s.focus==='ledger'&&s.inv.page) drawLedger(c,s);
   if(s.escaped||s.drowned) drawDebrief(c,s);
 }
@@ -75,6 +79,24 @@ function chamber(c,s){
   hg.addColorStop(0,s.escaped?'rgba(255,230,160,.65)':'rgba(120,200,205,.18)');
   hg.addColorStop(1,'rgba(0,0,0,0)');
   c.fillStyle=hg; c.fillRect(280,0,720,540);
+  // stone columns framing the hatch, barrels and a crate on the
+  // floor, pipes running into the sluice wall: a worked chamber
+  c.fillStyle='#0f2c38';
+  c.fillRect(344,40,30,580); c.fillRect(906,40,30,580);
+  c.fillStyle='rgba(201,162,39,.35)';
+  c.fillRect(344,40,30,10); c.fillRect(906,40,30,10);
+  c.fillRect(344,610,30,10); c.fillRect(906,610,30,10);
+  for(const bx of [52,116]){
+    c.fillStyle='#3a2d1a'; roundRect(c,bx,556,54,72,10); c.fill();
+    c.strokeStyle='#8a6d2f'; c.lineWidth=4;
+    c.beginPath(); c.moveTo(bx,576); c.lineTo(bx+54,576);
+    c.moveTo(bx,608); c.lineTo(bx+54,608); c.stroke();
+  }
+  c.strokeStyle='#24343c'; c.lineWidth=18;
+  c.beginPath(); c.moveTo(374,120); c.lineTo(374,514); c.stroke();
+  c.strokeStyle='rgba(201,162,39,.5)'; c.lineWidth=4;
+  for(const py of [200,340,480]){ c.beginPath();
+    c.moveTo(362,py); c.lineTo(386,py); c.stroke(); }
   lampAndDrips(c,s);
 }
 function shelfAndGrate(c,s,t){
@@ -116,39 +138,84 @@ function drawLedger(c,s){
   c.font='700 25px Georgia,serif'; c.fillStyle='#5a4632';
   c.fillText('the twelve tides, in the order they arrive',640,156);
   TIDES.forEach((tide,i)=>{
-    const col=i<6?0:1, row=i%6, x=300+col*430, y=232+row*68;
+    const col=i<6?0:1, row=i%6, x=300+col*430, y=222+row*62;
     c.fillStyle='#2a2118'; c.textAlign='left'; c.font='700 34px Georgia,serif';
     c.fillText(`${i+1}.`,x,y);
     c.font='34px Georgia,serif'; c.fillText(tide.name,x+64,y);
+    // the keeper's seal stamp beside the seventh tide, and only
+    // there: which pressure the seal wants is read off the page's
+    // own list, never spelled in a sentence
+    if(i===6){
+      c.strokeStyle='#7a1f1f'; c.lineWidth=4;
+      c.beginPath(); c.arc(x+292,y-12,26,0,Math.PI*2); c.stroke();
+      c.fillStyle='#7a1f1f'; c.font='700 30px Georgia,serif';
+      c.textAlign='center'; c.fillText('\u2693',x+292,y-1);
+      c.textAlign='left';
+    }
   });
-  c.fillStyle='#7a1f1f'; c.font='italic 700 30px Georgia,serif'; c.textAlign='center';
-  c.fillText('The seal holds at seven true. The glass lies.',640,662);
-  c.fillStyle='#2a2118'; c.font='italic 700 28px Georgia,serif';
-  c.fillText('Chains: nearest named tide first, water in the brass band.',640,706);
+  // footer rebus, drawn not written: a cracked gauge, a clock with
+  // an arrow to the nearest name, and the brass band. The keeper
+  // reads the room from evidence, not from instructions.
+  const fy=668;
+  c.strokeStyle='#5a4632'; c.lineWidth=3; c.beginPath();
+  c.moveTo(300,fy-34); c.lineTo(980,fy-34); c.stroke();
+  // cracked gauge with needle low
+  c.fillStyle='#e9dcbc'; c.beginPath(); c.arc(400,fy+18,34,0,Math.PI*2); c.fill();
+  c.strokeStyle='#8a6d2f'; c.lineWidth=4;
+  c.beginPath(); c.arc(400,fy+18,34,0,Math.PI*2); c.stroke();
+  c.strokeStyle='#a3271f'; c.lineWidth=5; c.beginPath();
+  c.moveTo(400,fy+18); c.lineTo(378,fy+2); c.stroke();
+  c.strokeStyle='rgba(40,60,70,.8)'; c.lineWidth=2; c.beginPath();
+  c.moveTo(378,fy-8); c.lineTo(402,fy+12); c.lineTo(424,fy+2); c.stroke();
+  // arrow gauge -> clock -> brass band
+  c.strokeStyle='#5a4632'; c.lineWidth=4;
+  for(const ax of [478,742]){
+    c.beginPath(); c.moveTo(ax,fy+18); c.lineTo(ax+52,fy+18); c.stroke();
+    c.beginPath(); c.moveTo(ax+52,fy+18); c.lineTo(ax+38,fy+8);
+    c.moveTo(ax+52,fy+18); c.lineTo(ax+38,fy+28); c.stroke();
+  }
+  // clock with three name ticks, nearest ringed
+  c.fillStyle='#f2e6c4'; c.beginPath(); c.arc(640,fy+18,36,0,Math.PI*2); c.fill();
+  c.strokeStyle='#8a6d2f'; c.lineWidth=4;
+  c.beginPath(); c.arc(640,fy+18,36,0,Math.PI*2); c.stroke();
+  c.strokeStyle='#2a2118'; c.lineWidth=4; c.beginPath();
+  c.moveTo(640,fy+18); c.lineTo(640,fy-6);
+  c.moveTo(640,fy+18); c.lineTo(658,fy+28); c.stroke();
+  c.fillStyle='#7a1f1f';
+  for(const a of [-.6,.7,2.2]){ c.beginPath();
+    c.arc(640+Math.cos(a)*46,fy+18+Math.sin(a)*46,5,0,Math.PI*2); c.fill(); }
+  c.strokeStyle='#7a1f1f'; c.lineWidth=3; c.beginPath();
+  c.arc(640+Math.cos(-.6)*46,fy+18+Math.sin(-.6)*46,11,0,Math.PI*2); c.stroke();
+  // brass band pillar
+  c.fillStyle='#2a2118'; c.fillRect(838,fy-22,26,80);
+  c.fillStyle='#c9a227'; c.fillRect(838,fy+2,26,34);
+  c.fillStyle='#57e6a9'; c.fillRect(838,fy+12,26,14);
   c.textAlign='left';
 }
 function drawDebrief(c,s){
   if(!s.escaped){ c.fillStyle='rgba(4,16,22,.72)'; c.fillRect(0,0,1280,800); }
-  c.fillStyle='#10262f'; roundRect(c,290,512,700,224,20); c.fill();
-  c.strokeStyle='#c9a227'; c.lineWidth=5; roundRect(c,290,512,700,224,20); c.stroke();
+  // a band under the hatch: the open ladder above it stays visible
+  c.fillStyle='#10262f'; roundRect(c,320,596,640,184,20); c.fill();
+  c.strokeStyle='#c9a227'; c.lineWidth=5; roundRect(c,320,596,640,184,20); c.stroke();
   c.textAlign='center'; c.fillStyle='#f4e3b2'; c.font='700 44px Georgia,serif';
-  c.fillText(s.escaped?'YOU ESCAPED':'THE TIDE TOOK YOU',640,578);
+  c.fillText(s.escaped?'YOU ESCAPED':'THE TIDE TOOK YOU',640,652);
   c.font='700 84px Georgia,serif'; c.fillStyle='#57e6a9';
-  c.fillText(s.escaped?gradeOf(s):'\u2715',430,682);
+  c.fillText(s.escaped?gradeOf(s):'\u2715',430,750);
   c.fillStyle='#f7f0d8'; c.font='26px Georgia,serif'; c.textAlign='left';
   c.fillText(s.escaped
     ?`${s.minutes} minutes to spare`
-    :s.minutes<=0?'out of minutes':`water at ${s.water}`,510,634);
-  c.fillText(`${s.actions} actions \u00B7 ${s.hints} hints`,510,670);
+    :s.minutes<=0?'out of minutes':`water at ${s.water}`,510,684);
+  c.fillText(`${s.actions} actions \u00B7 ${s.hints} hints`,510,714);
   c.font='22px Georgia,serif'; c.fillStyle='#9fd8d2';
-  c.fillText('press R to keep the chamber again',510,704);
+  c.fillText('press R to keep the chamber again',510,748);
   c.textAlign='left';
 }
 
 // A swinging keeper's lamp over the hatch: the centre focus breathes.
 // Still mode passes t=0 through drawRoom callers, keeping shots exact.
-export const HINT_DISC={x:96,y:720,r:34}, WAIT_DISC={x:1184,y:720,r:34},
-  MUTE_DISC={x:1184,y:636,r:30};
+export const HINT_BTN={x:24,y:700,w:168,h:62},
+  WAIT_BTN={x:1088,y:700,w:168,h:62},
+  MUTE_BTN={x:24,y:632,w:168,h:56};
 function lampAndDrips(c,s){
   const sway=Math.sin((s.actions||0)*.7)*10;
   const lx=640+sway, ly=92;
@@ -165,16 +232,16 @@ function lampAndDrips(c,s){
   for(let i=0;i<7;i++){ const dx=452+i*62, dy=120+((s.actions*37+i*83)%300);
     c.beginPath(); c.arc(dx,dy,2.6,0,Math.PI*2); c.fill(); }
 }
-// Hint and wait are brass discs on the floor, labelled on screen and
-// clickable — no hidden keys.
-function hintWaitDiscs(c,s){
-  // brass discs with glyphs only; the rules beam names H, W and M
-  for(const [d,glyph] of [[HINT_DISC,'?'],[MUTE_DISC,'\u266A'],[WAIT_DISC,'\u231B']]){
-    c.fillStyle='#2a2118'; c.beginPath(); c.arc(d.x,d.y,d.r,0,Math.PI*2); c.fill();
-    c.strokeStyle='#c9a227'; c.lineWidth=3;
-    c.beginPath(); c.arc(d.x,d.y,d.r,0,Math.PI*2); c.stroke();
-    c.fillStyle='#f4e3b2'; c.font='700 30px Georgia,serif'; c.textAlign='center';
-    c.fillText(glyph,d.x,d.y+11);
+// Hint, wait and sound are big labelled brass buttons: glyph plus
+// word, readable at thumbnail size, no hidden keys.
+function actionButtons(c,s){
+  const btns=[[HINT_BTN,'? HINT'],[WAIT_BTN,'\u231B WAIT'],[MUTE_BTN,'\u266A SOUND']];
+  for(const [b,label] of btns){
+    c.fillStyle='#2a2118'; roundRect(c,b.x,b.y,b.w,b.h,14); c.fill();
+    c.strokeStyle='#f2c14e'; c.lineWidth=4;
+    roundRect(c,b.x,b.y,b.w,b.h,14); c.stroke();
+    c.fillStyle='#f7f0d8'; c.font='700 28px Georgia,serif';
+    c.textAlign='center'; c.fillText(label,b.x+b.w/2,b.y+b.h/2+10);
   }
   c.textAlign='left';
 }

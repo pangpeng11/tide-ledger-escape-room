@@ -6,11 +6,17 @@ import {TIDE_TABLE} from './ledger-twelve-tides.js';
 export const TABLE_BOX = {x:36,y:28,w:300,h:262};
 export function drawTideTable(c,s){
   const {x,y,w,h}=TABLE_BOX;
-  // numerals carved straight into the chamber wall: one text surface,
-  // no framed panel competing with the hatch for the eye
-  c.fillStyle='rgba(10,28,36,.55)'; roundRect(c,x,y,w,h,10); c.fill();
+  // numerals carved into a stone slab on the wall: one text surface.
+  // The small keypad glyph beside the title is the same mark engraved
+  // over the gate keypad — clue and lock visibly belong together.
+  c.fillStyle='rgba(16,38,48,.72)'; roundRect(c,x,y,w,h,6); c.fill();
+  c.strokeStyle='rgba(138,109,47,.65)'; c.lineWidth=3;
+  roundRect(c,x,y,w,h,6); c.stroke();
+  c.fillStyle='#f2c14e';
+  for(let r=0;r<3;r++) for(let q=0;q<3;q++)
+    c.fillRect(x+22+q*13,y+24+r*13,9,9);
   c.fillStyle='#f4e3b2'; c.font='700 26px Georgia,serif'; c.textAlign='center';
-  c.fillText('TIDE TABLE', x+w/2, y+40);
+  c.fillText('TIDE TABLE', x+w/2+20, y+40);
   c.font='700 19px Georgia,serif'; c.fillStyle='#9fd8d2';
   c.fillText('\u2193 LOW', x+176, y+74);
   c.fillText('\u2191 HIGH', x+248, y+74);
