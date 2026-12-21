@@ -1,20 +1,34 @@
 // One water budget shared by all three locks: drain low, flood high.
+// Floating things ride the surface: the key rises with the water, the
+// oil can bobs on its tether when the shelf drowns.
+export const WATER_FLOOR = 800, WATER_SPAN = 560;
+export function waterTopY(water){ return WATER_FLOOR - (water/100)*WATER_SPAN; }
+export function keyPos(s,t=0){
+  const grateY = 618, surface = waterTopY(s.water) + 26;
+  const y = s.water>=40 ? Math.min(grateY, surface + Math.sin(t/600)*4) : grateY;
+  return {x:720, y};
+}
+export function oilPos(s,t=0){
+  const shelfY = 622, surface = waterTopY(s.water) + 30;
+  const y = s.water>25 ? Math.min(shelfY, surface + Math.sin(t/700+2)*4) : shelfY;
+  return {x:470, y};
+}
 export function drawWater(c,s,t){
-  const top=800-(s.water/100)*560;
-  const g=c.createLinearGradient(0,top,0,800);
-  g.addColorStop(0,'rgba(64,190,200,.55)'); g.addColorStop(1,'rgba(8,60,86,.88)');
+  const top = waterTopY(s.water);
+  const g = c.createLinearGradient(0,top,0,800);
+  g.addColorStop(0,'rgba(64,190,200,.42)'); g.addColorStop(1,'rgba(8,60,86,.82)');
   c.fillStyle=g; c.beginPath(); c.moveTo(0,800);
-  for(let x=0;x<=1280;x+=32) c.lineTo(x,top+Math.sin(x/90+t/700)*5);
+  for(let x=0;x<=1280;x+=32) c.lineTo(x, top+Math.sin(x/90+t/700)*5);
   c.lineTo(1280,800); c.closePath(); c.fill();
-  c.strokeStyle='rgba(180,245,240,.9)'; c.lineWidth=3; c.beginPath();
-  for(let x=0;x<=1280;x+=32){ const y=top+Math.sin(x/90+t/700)*5; x?c.lineTo(x,y):c.moveTo(x,y); } c.stroke();
-  // grate line + low shelf line: the two decision heights
-  c.strokeStyle='#e8b93c'; c.setLineDash([12,9]); c.lineWidth=3;
-  c.beginPath(); c.moveTo(348,800-0.70*560); c.lineTo(932,800-0.70*560); c.stroke();
-  c.strokeStyle='#57e6a9'; c.beginPath(); c.moveTo(348,800-0.25*560); c.lineTo(932,800-0.25*560); c.stroke();
-  c.setLineDash([]); c.font='700 20px Georgia,serif';
-  c.fillStyle='#e8b93c'; c.fillText('KEY FLOATS ABOVE THIS LINE',478,800-0.70*560-14);
-  c.fillStyle='#57e6a9'; c.fillText('OIL SHELF BELOW THIS LINE',478,800-0.25*560+32);
-  c.fillStyle='#f7f0d8'; c.font='700 40px Georgia,serif';
-  c.fillText(`WATER ${s.water}`,36,764);
+  c.strokeStyle='rgba(190,248,242,.95)'; c.lineWidth=3; c.beginPath();
+  for(let x=0;x<=1280;x+=32){ const y=top+Math.sin(x/90+t/700)*5;
+    x?c.lineTo(x,y):c.moveTo(x,y); }
+  c.stroke();
+  // Depth marks carved on the centre pillar: brass ring = key height,
+  // green notch = oil shelf height. No sentences, just marks to read.
+  c.fillStyle='#e8b93c'; c.beginPath();
+  c.arc(872, waterTopY(70), 10, 0, Math.PI*2); c.fill();
+  c.fillStyle='#57e6a9'; c.fillRect(858, waterTopY(25)-4, 28, 8);
+  c.strokeStyle='rgba(247,240,216,.5)'; c.lineWidth=2;
+  c.beginPath(); c.moveTo(872,waterTopY(100)); c.lineTo(872,waterTopY(0)); c.stroke();
 }
