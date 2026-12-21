@@ -42,9 +42,20 @@ await page.keyboard.press('l'); // ledger before earning the page
 let s=await state();
 console.log('ledger locked early:',s.focus==='room'&&!s.inv.page);
 if(s.focus!=='room') process.exit(1);
-// hint: six non-milestone actions, then H must grant a paid hint
+// innocent clicks are free; brute force is dear
+await click(470,622);                 // drowned shelf: nothing shows
+await click(720,618);                 // dark grate: nothing shows
+s=await state();
+console.log('innocent clicks free:',s.minutes===32,'fails',s.fails);
+if(s.minutes!==32) process.exit(1);
+await page.keyboard.type('9999');     // wrong code
+s=await state();
+console.log('wrong code costs 3:',s.minutes===29);
+if(s.minutes!==29) process.exit(1);
+await page.goto(`http://127.0.0.1:${port}/index.html?still=1`);
+// hint: six non-milestone actions, then the HINT disc must grant a paid hint
 for(let i=0;i<6;i++) await page.keyboard.press(i%2?'ArrowLeft':'ArrowRight');
-await page.keyboard.press('h');
+await click(96,748);
 s=await state();
 console.log('hint after stall:',s.hints===1,'minutes',s.minutes);
 if(s.hints!==1) process.exit(1);
@@ -62,10 +73,8 @@ if(f2>f1*1.8+10) process.exit(1);
 
 // --- the real playthrough that becomes the screenshots ---
 await page.goto(`http://127.0.0.1:${port}/index.html?still=1`);
-await click(180,150);                 // read the tide table
-await page.keyboard.type('41');
-await shot('2-keypad.jpg');           // mid-code, rings in plain sight
-await page.keyboard.type('73');       // gate opens, page earned
+await click(180,150);                 // read the tide table: count the rises
+await page.keyboard.type('4173');     // gate opens, page earned
 await click(1098,280);                // take the crank behind the bars
 for(let i=0;i<4;i++) await click(240,468); // dial up: needle 1 -> 5
 s=await state();
@@ -74,6 +83,9 @@ await click(108,630);                 // DRAIN lever
 for(let i=0;i<6&&(await state()).water>25;i++) await page.keyboard.press('w');
 await click(470,622);                 // take the oil from the low shelf
 await click(500,740);                 // satchel: oil the chain
+await page.keyboard.press('l');       // open the earned ledger page
+await shot('2-ledger.jpg');           // twelve tides, no chain marks
+await page.keyboard.press('l');       // back to the room
 await click(252,630);                 // FLOOD lever
 await page.keyboard.press('w');
 await page.keyboard.press('w');
@@ -92,7 +104,7 @@ s=await state();
 console.log('playtest',JSON.stringify({escaped:s.escaped,minutes:s.minutes,
   water:s.water,fails:s.fails,actions:s.actions,hints:s.hints}),'errors',errors);
 await browser.close(); server.close();
-for(const n of ['1-cover.jpg','2-keypad.jpg','3-flood.jpg','4-escape.jpg']){
+for(const n of ['1-cover.jpg','2-ledger.jpg','3-flood.jpg','4-escape.jpg']){
   const b=statSync(join(root,'screenshots',n)).size;
   console.log(n,b,'bytes');
   if(b>262144) process.exit(1);
