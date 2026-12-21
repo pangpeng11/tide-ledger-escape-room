@@ -43,8 +43,8 @@ let s=await state();
 console.log('ledger locked early:',s.focus==='room'&&!s.inv.page);
 if(s.focus!=='room') process.exit(1);
 // innocent clicks are free; brute force is dear
-await click(470,622);                 // drowned shelf: nothing shows
-await click(720,618);                 // dark grate: nothing shows
+await click(262,622);                 // drowned shelf: nothing shows
+await click(862,618);                 // dark grate: nothing shows
 s=await state();
 console.log('innocent clicks free:',s.minutes===32,'fails',s.fails);
 if(s.minutes!==32) process.exit(1);
@@ -55,7 +55,7 @@ if(s.minutes!==29) process.exit(1);
 await page.goto(`http://127.0.0.1:${port}/index.html?still=1`);
 // hint: six non-milestone actions, then the HINT disc must grant a paid hint
 for(let i=0;i<6;i++) await page.keyboard.press(i%2?'ArrowLeft':'ArrowRight');
-await click(96,748);
+await click(96,720);
 s=await state();
 console.log('hint after stall:',s.hints===1,'minutes',s.minutes);
 if(s.hints!==1) process.exit(1);
@@ -87,10 +87,10 @@ await shot('1-cover.jpg');            // initial locked room, one giant hatch
 await click(180,150);                 // read the tide table: count the rises
 await page.keyboard.type('4173');     // gate opens, page earned
 await page.keyboard.press(' ');       // space: take the crank
-for(let i=0;i<4;i++) await click(264,448); // dial right cheek: needle 1 -> 5
+for(let i=0;i<4;i++) await click(240,420); // dial right cheek: needle 1 -> 5
 s=await state();
 console.log('needle check dial',s.dial,'crank',s.inv.crank);
-await click(90,574);                  // DRAIN lever, above the waterline
+await click(90,544);                  // DRAIN lever, above the waterline
 for(let i=0;i<6&&(await state()).water>25;i++) await page.keyboard.press('w');
 await page.keyboard.press(' ');       // space: take the oil
 await click(437,738);                 // satchel oil slot: oil the chain
@@ -107,11 +107,24 @@ for(let i=0;i<8&&(await state()).water<72;i++) await page.keyboard.press('w');
 s=await state();
 const keyY=800-(s.water/100)*560+26;
 await shot('3-flood.jpg');            // brass key riding the surface
-await click(720,keyY);                // take the floating key
-await page.keyboard.press('x');       // SHUT lever by keyboard
-await page.keyboard.press('d');       // ledger chain (Low Ledger tide)
-await page.keyboard.press('a');       // bell chain (Drowned Bell tide)
-await page.keyboard.press('s');       // key chain (Key Water tide)
+await click(862,keyY);                // take the floating key
+// final lock, played as a keeper: read clock + brass band, choose
+// sluice/wait to stand in the band, pull nearest named tide first
+const TIDE_IDX={ledger:3,bell:7,key:9};
+const KEY_FOR={bell:'a',key:'s',ledger:'d'};
+for(let step=0;step<16;step++){
+  s=await state(); if(s.escaped||s.drowned) break;
+  const now=Math.min(11,Math.floor((32-s.minutes)/3));
+  const left=['bell','key','ledger'].filter(c=>!s.chainPulled.includes(c));
+  left.sort((a,b)=>((TIDE_IDX[a]-now+12)%12)-((TIDE_IDX[b]-now+12)%12));
+  if(s.water>84){ await page.keyboard.press(s.sluice==='drain'?'w':'z'); }
+  else if(s.water<58){ await page.keyboard.press(s.sluice==='flood'?'w':'c'); }
+  else if(s.sluice!=='shut'){ await page.keyboard.press('x'); }
+  else { await page.keyboard.press(KEY_FOR[left[0]]); }
+}
+s=await state();
+console.log('final lock played',JSON.stringify({escaped:s.escaped,
+  minutes:s.minutes,water:s.water,pulled:s.chainPulled}));
 await shot('4-escape.jpg');           // debrief with real action count
 s=await state();
 console.log('playtest',JSON.stringify({escaped:s.escaped,minutes:s.minutes,

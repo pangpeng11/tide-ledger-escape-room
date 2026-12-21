@@ -7,17 +7,17 @@ export function keyPos(s,t=0){
   // The key stirs in the grate, then rides the surface once the flood
   // is deep enough to lift it clear (reachable at water >= 70).
   const grateY = 618;
-  if(s.water<55) return {x:720, y:grateY};
+  if(s.water<55) return {x:862, y:grateY};
   const lift = Math.min(1,(s.water-55)/15);
   const surface = waterTopY(s.water) + 26 + Math.sin(t/600)*4;
-  return {x:720, y:grateY + (surface-grateY)*lift};
+  return {x:862, y:grateY + (surface-grateY)*lift};
 }
 export function oilPos(s,t=0){
   // Tethered to the low shelf: it bobs against its rope when drowned,
   // but only a drained shelf lets you take it.
   const shelfY = 622;
   const bob = s.water>25 ? Math.min(26,(s.water-25)*.7) + Math.sin(t/700+2)*3 : 0;
-  return {x:470, y:shelfY-bob};
+  return {x:262, y:shelfY-bob};
 }
 export function drawWater(c,s,t){
   const top = waterTopY(s.water);
@@ -30,11 +30,30 @@ export function drawWater(c,s,t){
   for(let x=0;x<=1280;x+=32){ const y=top+Math.sin(x/90+t/700)*5;
     x?c.lineTo(x,y):c.moveTo(x,y); }
   c.stroke();
-  // Depth marks carved on the centre pillar: brass ring = key height,
-  // green notch = oil shelf height. No sentences, just marks to read.
-  c.fillStyle='#e8b93c'; c.beginPath();
-  c.arc(872, waterTopY(70), 10, 0, Math.PI*2); c.fill();
-  c.fillStyle='#57e6a9'; c.fillRect(858, waterTopY(25)-4, 28, 8);
-  c.strokeStyle='rgba(247,240,216,.5)'; c.lineWidth=2;
-  c.beginPath(); c.moveTo(872,waterTopY(100)); c.lineTo(872,waterTopY(0)); c.stroke();
+}
+// Depth pillar on the hatch frame, drawn over the water so it never
+// hides: the brass band is where the hoist bites, the pointer is the
+// water now, ticks mark the oil shelf and the key height.
+import {HOIST_BAND,inHoistBand} from './ledger-twelve-tides.js';
+export function drawDepthPillar(c,s){
+  const x=922, top=waterTopY(100), bot=waterTopY(0);
+  c.fillStyle='rgba(24,17,10,.92)'; c.fillRect(x-13,top-14,26,bot-top+28);
+  c.strokeStyle='#8a6d2f'; c.lineWidth=3; c.strokeRect(x-13,top-14,26,bot-top+28);
+  const bandTop=waterTopY(HOIST_BAND.high), bandBot=waterTopY(HOIST_BAND.low);
+  c.fillStyle=inHoistBand(s.water)?'#57e6a9':'#c9a227';
+  c.fillRect(x-13,bandTop,26,bandBot-bandTop);
+  c.fillStyle='#2a2118'; c.font='700 15px Georgia,serif'; c.textAlign='center';
+  c.fillText(String(HOIST_BAND.high),x,bandTop+20);
+  c.fillText(String(HOIST_BAND.low),x,bandBot-10);
+  for(const mark of [25,70]){
+    const y=waterTopY(mark);
+    c.strokeStyle='#f7f0d8'; c.lineWidth=3;
+    c.beginPath(); c.moveTo(x-20,y); c.lineTo(x+20,y); c.stroke();
+
+  }
+  const py=waterTopY(s.water);
+  c.fillStyle='#fff3cf'; c.beginPath();
+  c.moveTo(x-18,py); c.lineTo(x-38,py-11); c.lineTo(x-38,py+11);
+  c.closePath(); c.fill();
+  c.textAlign='left';
 }

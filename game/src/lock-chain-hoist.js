@@ -11,11 +11,33 @@ export const CHAINS=[
 export function drawChainHoist(c,s){
   // hatch door in the arch
   const hg=c.createLinearGradient(405,52,875,392);
-  hg.addColorStop(0,s.escaped?'#4a6b50':'#33454e');
-  hg.addColorStop(1,s.escaped?'#2c4a34':'#1a2a33');
+  hg.addColorStop(0,s.escaped?'#fff3cf':'#33454e');
+  hg.addColorStop(.55,s.escaped?'#cfe8d8':'#24363f');
+  hg.addColorStop(1,s.escaped?'#7fb8a4':'#1a2a33');
   c.fillStyle=hg; roundRect(c,405,52,470,340,56); c.fill();
+  if(s.escaped){
+    // sea light pours through the open hatch, ladder up into it
+    c.save(); roundRect(c,405,52,470,340,56); c.clip();
+    c.fillStyle='rgba(255,240,190,.55)';
+    c.beginPath(); c.moveTo(560,52); c.lineTo(720,52);
+    c.lineTo(900,392); c.lineTo(380,392); c.closePath(); c.fill();
+    c.strokeStyle='#3a2d1a'; c.lineWidth=9;
+    c.beginPath(); c.moveTo(612,392); c.lineTo(612,80);
+    c.moveTo(668,392); c.lineTo(668,80); c.stroke();
+    c.lineWidth=7;
+    for(let ry=120;ry<380;ry+=44){ c.beginPath();
+      c.moveTo(612,ry); c.lineTo(668,ry); c.stroke(); }
+    // doors swung wide against the frame
+    c.fillStyle='rgba(26,42,51,.92)';
+    c.beginPath(); c.moveTo(405,52); c.lineTo(478,86);
+    c.lineTo(478,358); c.lineTo(405,392); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(875,52); c.lineTo(802,86);
+    c.lineTo(802,358); c.lineTo(875,392); c.closePath(); c.fill();
+    c.restore();
+  }
   // timber planks and iron bands: a door, not a panel
   c.save(); roundRect(c,405,52,470,340,56); c.clip();
+  if(!s.escaped){
   c.strokeStyle='rgba(10,20,26,.55)'; c.lineWidth=5;
   for(let i=1;i<5;i++){ c.beginPath();
     c.moveTo(405+i*94,52); c.lineTo(405+i*94,392); c.stroke(); }
@@ -24,10 +46,10 @@ export function drawChainHoist(c,s){
   c.fillStyle='#c9a227';
   for(let i=0;i<6;i++) for(const by of [138]){
     c.beginPath(); c.arc(452+i*76,by,6,0,Math.PI*2); c.fill(); }
+  }
   c.restore();
   c.strokeStyle='#8a6d2f'; c.lineWidth=8; roundRect(c,405,52,470,340,56); c.stroke();
-  if(s.escaped){ c.fillStyle='#f4e3b2'; c.font='700 30px Georgia,serif';
-    c.textAlign='center'; c.fillText('HATCH OPEN',640,104); }
+
   CHAINS.forEach(ch=>{
     const done=(s.chainPulled||[]).includes(ch.id);
     c.strokeStyle=done?'#57e6a9':'#c8d8da'; c.lineWidth=4;
@@ -41,12 +63,14 @@ export function drawChainHoist(c,s){
     const words=CHAIN_TIDES[ch.id].toUpperCase().split(' ');
     c.fillText(words[0],ch.x,342); c.fillText(words[1],ch.x,372);
   });
-  // the rule, carved in the beam under the hatch, free to read:
-  // the third text surface in the room, and the last
-  c.fillStyle='#2a2118'; roundRect(c,415,404,450,44,8); c.fill();
-  c.strokeStyle='#8a6d2f'; c.lineWidth=3; roundRect(c,415,404,450,44,8); c.stroke();
-  c.fillStyle='#f4e3b2'; c.font='700 25px Georgia,serif'; c.textAlign='center';
-  c.fillText('CHAINS ANSWER IN TIDE ORDER',640,434);
+  // Rules beam under the hatch: the second text surface in the room.
+  // Action-time and shortcuts are stated in the game, not the README.
+  c.fillStyle='#2a2118'; roundRect(c,405,404,470,58,8); c.fill();
+  c.strokeStyle='#8a6d2f'; c.lineWidth=3; roundRect(c,405,404,470,58,8); c.stroke();
+  c.fillStyle='#f4e3b2'; c.font='700 21px Georgia,serif'; c.textAlign='center';
+  c.fillText('EVERY ACT COSTS A MINUTE',640,428);
+  c.font='600 19px Georgia,serif'; c.fillStyle='#9fd8d2';
+  c.fillText('Z X C sluice \u00B7 A S D chains \u00B7 H hint \u00B7 W wait \u00B7 L page',640,452);
   c.textAlign='left';
 }
 function drawToken(c,id,x,y,done){

@@ -3,11 +3,11 @@
 // remembers the reading at which the seal sang.
 import {roundRect} from './tide-clock.js';
 import {needleReading} from './ledger-twelve-tides.js';
-export const DIAL = {x:180,y:448,r:84};
+export const DIAL = {x:180,y:420,r:78};
 export const LEVERS = [
-  {mode:'drain',x:28, y:552,w:116,h:44,label:'DRAIN',key:'Z'},
-  {mode:'shut', x:152,y:552,w:116,h:44,label:'SHUT',key:'X'},
-  {mode:'flood',x:276,y:552,w:116,h:44,label:'FLOOD',key:'C'},
+  {mode:'drain',x:28, y:522,w:116,h:44,label:'DRAIN'},
+  {mode:'shut', x:152,y:522,w:116,h:44,label:'SHUT'},
+  {mode:'flood',x:276,y:522,w:116,h:44,label:'FLOOD'},
 ];
 export function drawPressureDial(c,s){
   const {x,y,r}=DIAL;
@@ -36,16 +36,16 @@ export function drawPressureDial(c,s){
   c.moveTo(x-58,y-70); c.lineTo(x-18,y-26); c.lineTo(x+22,y-40);
   c.lineTo(x+58,y+6); c.moveTo(x-18,y-26); c.lineTo(x-6,y+34); c.stroke();
   c.fillStyle='#8a6d2f'; c.beginPath(); c.arc(x,y,14,0,Math.PI*2); c.fill();
-  // riveted plate: true rest pressure and true seal pressure. The
-  // needle at rest reads 1, so the gauge error is the player's to derive.
-  c.fillStyle='#2a2118'; roundRect(c,x-86,y-r-58,172,38,8); c.fill();
-  c.strokeStyle='#c9a227'; c.lineWidth=2; roundRect(c,x-86,y-r-58,172,38,8); c.stroke();
-  c.fillStyle='#f4e3b2'; c.font='700 21px Georgia,serif'; c.textAlign='center';
-  c.fillText('REST 3 \u00B7 SEAL 7',x,y-r-32); c.textAlign='left';
-  // turn affordance: brass arrows on both cheeks of the wheel
-  c.fillStyle='#f2c14e'; c.font='700 34px Georgia,serif'; c.textAlign='center';
-  c.fillText('\u25C0',x-r-34,y+12); c.fillText('\u25B6',x+r+34,y+12);
-  c.textAlign='left';
+  // REST 3 engraved on the gauge face itself: true rest pressure,
+  // needle sits at 1, the error is the player's to derive. The seal
+  // pressure is only on the earned page — no redundant clue.
+  c.fillStyle='#5a4632'; c.font='700 19px Georgia,serif'; c.textAlign='center';
+  c.fillText('REST 3',x,y+r-16); c.textAlign='left';
+  // turn affordance: a spoked handle over the hub, click either cheek
+  c.strokeStyle='#8a6d2f'; c.lineWidth=6;
+  for(let i=0;i<3;i++){ const ha=i*Math.PI*2/3+s.dial*.35;
+    c.beginPath(); c.moveTo(x-Math.cos(ha)*30,y-Math.sin(ha)*30);
+    c.lineTo(x+Math.cos(ha)*30,y+Math.sin(ha)*30); c.stroke(); }
   if(s.faults.leak) burstSeal(c,s);
   for(const lv of LEVERS) lever(c,lv,s.sluice===lv.mode);
 }
@@ -54,21 +54,18 @@ function lever(c,lv,on){
   c.strokeStyle=on?'#57e6a9':'#8a6d2f'; c.lineWidth=3;
   roundRect(c,lv.x,lv.y,lv.w,lv.h,10); c.stroke();
   c.fillStyle='#f7f0d8'; c.font='700 22px Georgia,serif'; c.textAlign='center';
-  c.fillText(lv.label,lv.x+lv.w/2-8,lv.y+lv.h/2+8);
-  c.font='700 15px Georgia,serif'; c.fillStyle='#9fd8d2';
-  c.fillText(lv.key,lv.x+lv.w-16,lv.y+lv.h/2+6); c.textAlign='left';
+  c.fillText(lv.label,lv.x+lv.w/2,lv.y+lv.h/2+8); c.textAlign='left';
 }
 
 // Permanent burst-seal indicator: a split pipe beside the gauge that
 // sprays for the rest of the run, so the fault is never forgotten.
 function burstSeal(c,s){
-  const x=306,y=470;
+  const x=334,y=420;
   c.fillStyle='#24343c'; c.fillRect(x-14,y-70,28,150);
   c.strokeStyle='#a3271f'; c.lineWidth=6;
   c.beginPath(); c.moveTo(x-16,y-18); c.lineTo(x+16,y+6); c.stroke();
   c.strokeStyle='rgba(160,230,235,.85)'; c.lineWidth=3;
   for(let i=0;i<5;i++){ c.beginPath(); c.moveTo(x,y-8+i*4);
     c.quadraticCurveTo(x+44,y-26+i*12,x+74,y+16+i*16); c.stroke(); }
-  c.fillStyle='#ff9d7a'; c.font='700 18px Georgia,serif'; c.textAlign='center';
-  c.fillText('SEAL BURST',x+8,y+104); c.textAlign='left';
+  c.textAlign='left';
 }

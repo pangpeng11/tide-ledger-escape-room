@@ -15,7 +15,11 @@ export function drawTideClock(c,s){
   c.font='700 16px Georgia,serif'; c.fillStyle='#5a4632';
   c.fillText('MINUTES',x,y+36);
   c.font='700 21px Georgia,serif'; c.fillStyle='#9fd8d2';
-  c.fillText(tideAt(s.minutes).name.toUpperCase(),x,y+r+34);
+  c.fillText(tideAt(s.minutes).name.toUpperCase(),x,y+r+32);
+  // flow pips: how hard this tide pushes the water, seen not read
+  const flow=tideAt(s.minutes).flow;
+  for(let i=0;i<4;i++){ c.fillStyle=i<=flow?'#57e6a9':'rgba(159,216,210,.25)';
+    c.beginPath(); c.arc(x-27+i*18,y+r+52,6,0,Math.PI*2); c.fill(); }
   c.textAlign='left';
 }
 export function roundRect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y);

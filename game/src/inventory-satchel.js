@@ -27,17 +27,19 @@ export function drawInventory(c,s){
     c.strokeStyle=usable?'#f2c14e':have?'#57e6a9':'#3d5a60';
     c.lineWidth=usable?4:2;
     roundRect(c,sx,y+58,122,68,10); c.stroke();
-    c.globalAlpha=have?1:.35;
-    drawIcon(c,sl.id,sx+61,y+86);
-    c.textAlign='center'; c.fillStyle='#f7f0d8';
-    c.font='700 15px Georgia,serif'; c.fillText(sl.label,sx+61,y+120);
+    // coloured silhouette of the thing itself, dim until found:
+    // seen, not read — no label text in the satchel at all
+    c.globalAlpha=have?1:.5;
+    drawIcon(c,sl.id,sx+61,y+92,have);
     c.globalAlpha=1;
   });
   c.textAlign='left';
 }
-function drawIcon(c,id,x,y){
-  c.strokeStyle='#f2c14e'; c.fillStyle='#f2c14e'; c.lineWidth=5;
-  if(id==='oil'){ roundRect(c,x-15,y-18,30,32,5); c.fill(); }
+function drawIcon(c,id,x,y,have){
+  const cols={oil:'#e8a33c',key:'#f2c14e',page:'#f2e6c4',crank:'#b8c8cc'};
+  c.strokeStyle=cols[id]; c.fillStyle=cols[id]; c.lineWidth=6;
+  if(id==='oil'){ roundRect(c,x-17,y-20,34,38,6); c.fill();
+    c.fillRect(x-6,y-28,12,9); }
   else if(id==='key'){
     c.beginPath(); c.arc(x-10,y-8,11,0,Math.PI*2); c.stroke();
     c.beginPath(); c.moveTo(x-2,y); c.lineTo(x+20,y+15);
