@@ -3,11 +3,11 @@
 // remembers the reading at which the seal sang.
 import {roundRect} from './tide-clock.js';
 import {needleReading} from './ledger-twelve-tides.js';
-export const DIAL = {x:180,y:468,r:96};
+export const DIAL = {x:180,y:448,r:84};
 export const LEVERS = [
-  {mode:'drain',x:52, y:606,w:112,h:48,label:'DRAIN'},
-  {mode:'flood',x:196,y:606,w:112,h:48,label:'FLOOD'},
-  {mode:'shut', x:124,y:664,w:112,h:44,label:'SHUT'},
+  {mode:'drain',x:28, y:552,w:116,h:44,label:'DRAIN',key:'Z'},
+  {mode:'shut', x:152,y:552,w:116,h:44,label:'SHUT',key:'X'},
+  {mode:'flood',x:276,y:552,w:116,h:44,label:'FLOOD',key:'C'},
 ];
 export function drawPressureDial(c,s){
   const {x,y,r}=DIAL;
@@ -42,6 +42,10 @@ export function drawPressureDial(c,s){
   c.strokeStyle='#c9a227'; c.lineWidth=2; roundRect(c,x-86,y-r-58,172,38,8); c.stroke();
   c.fillStyle='#f4e3b2'; c.font='700 21px Georgia,serif'; c.textAlign='center';
   c.fillText('REST 3 \u00B7 SEAL 7',x,y-r-32); c.textAlign='left';
+  // turn affordance: brass arrows on both cheeks of the wheel
+  c.fillStyle='#f2c14e'; c.font='700 34px Georgia,serif'; c.textAlign='center';
+  c.fillText('\u25C0',x-r-34,y+12); c.fillText('\u25B6',x+r+34,y+12);
+  c.textAlign='left';
   if(s.faults.leak) burstSeal(c,s);
   for(const lv of LEVERS) lever(c,lv,s.sluice===lv.mode);
 }
@@ -50,7 +54,9 @@ function lever(c,lv,on){
   c.strokeStyle=on?'#57e6a9':'#8a6d2f'; c.lineWidth=3;
   roundRect(c,lv.x,lv.y,lv.w,lv.h,10); c.stroke();
   c.fillStyle='#f7f0d8'; c.font='700 22px Georgia,serif'; c.textAlign='center';
-  c.fillText(lv.label,lv.x+lv.w/2,lv.y+lv.h/2+8); c.textAlign='left';
+  c.fillText(lv.label,lv.x+lv.w/2-8,lv.y+lv.h/2+8);
+  c.font='700 15px Georgia,serif'; c.fillStyle='#9fd8d2';
+  c.fillText(lv.key,lv.x+lv.w-16,lv.y+lv.h/2+6); c.textAlign='left';
 }
 
 // Permanent burst-seal indicator: a split pipe beside the gauge that

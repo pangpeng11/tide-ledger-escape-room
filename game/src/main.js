@@ -2,7 +2,7 @@
 // session; actions only change state. Hints unlock after real stall:
 // six actions without a milestone, or 45 idle seconds. Press H.
 import {initialState,reduce} from './state-reducer.js';
-import {drawRoom,HINT_DISC,WAIT_DISC} from './room-render.js';
+import {drawRoom,HINT_DISC,WAIT_DISC,MUTE_DISC} from './room-render.js';
 import {keyAt,crankAt} from './lock-keypad-gate.js';
 import {chainAt} from './lock-chain-hoist.js';
 import {DIAL,LEVERS} from './lock-pressure-dial.js';
@@ -76,6 +76,7 @@ canvas.addEventListener('click',e=>{
     return act({type:'take-oil'});
   if(Math.hypot(mx-HINT_DISC.x,my-HINT_DISC.y)<HINT_DISC.r+8)
     return act({type:'hint',idle:performance.now()-lastProgressAt>45000});
+  if(Math.hypot(mx-MUTE_DISC.x,my-MUTE_DISC.y)<MUTE_DISC.r+8){ muted=!muted; return; }
   if(Math.hypot(mx-WAIT_DISC.x,my-WAIT_DISC.y)<WAIT_DISC.r+8)
     return act({type:'wait'});
   const chain=chainAt(mx,my); if(chain) return act({type:'chain',chain});

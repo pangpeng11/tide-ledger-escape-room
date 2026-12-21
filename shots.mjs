@@ -59,6 +59,16 @@ await click(96,748);
 s=await state();
 console.log('hint after stall:',s.hints===1,'minutes',s.minutes);
 if(s.hints!==1) process.exit(1);
+// seal warns before it bursts; keyboard levers work
+await page.goto(`http://127.0.0.1:${port}/index.html?still=1`);
+await page.keyboard.press('z');        // DRAIN at wrong pressure
+s=await state();
+console.log('seal warning, no leak:',s.sealWarned,!s.faults.leak);
+if(!s.sealWarned||s.faults.leak) process.exit(1);
+await page.keyboard.press('m');
+const muted=await page.evaluate(()=>window.__tideLedger.muted);
+console.log('mute toggles:',muted); if(!muted) process.exit(1);
+await page.keyboard.press('m');
 // single animation loop: frame rate must not grow after many actions
 const frames=()=>page.evaluate(()=>new Promise(res=>{
   let n=0; const t0=performance.now();
@@ -73,32 +83,35 @@ if(f2>f1*1.8+10) process.exit(1);
 
 // --- the real playthrough that becomes the screenshots ---
 await page.goto(`http://127.0.0.1:${port}/index.html?still=1`);
+await shot('1-cover.jpg');            // initial locked room, one giant hatch
 await click(180,150);                 // read the tide table: count the rises
 await page.keyboard.type('4173');     // gate opens, page earned
-await click(1098,280);                // take the crank behind the bars
-for(let i=0;i<4;i++) await click(240,468); // dial up: needle 1 -> 5
+await page.keyboard.press(' ');       // space: take the crank
+for(let i=0;i<4;i++) await click(264,448); // dial right cheek: needle 1 -> 5
 s=await state();
-console.log('needle check dial',s.dial);
-await click(108,630);                 // DRAIN lever
+console.log('needle check dial',s.dial,'crank',s.inv.crank);
+await click(90,574);                  // DRAIN lever, above the waterline
 for(let i=0;i<6&&(await state()).water>25;i++) await page.keyboard.press('w');
-await click(470,622);                 // take the oil from the low shelf
-await click(500,740);                 // satchel: oil the chain
+await page.keyboard.press(' ');       // space: take the oil
+await click(437,738);                 // satchel oil slot: oil the chain
 await page.keyboard.press('l');       // open the earned ledger page
-await shot('2-ledger.jpg');           // twelve tides, no chain marks
+await click(760,300);                 // click behind the page: blocked
+s=await state();
+console.log('ledger blocks clicks:',s.focus==='room'&&s.chainStep===0);
+if(s.chainStep!==0) process.exit(1);
+await page.keyboard.press('l');       // reopen the page for its shot
+await shot('2-ledger.jpg');           // twelve tides, big two-column page
 await page.keyboard.press('l');       // back to the room
-await click(252,630);                 // FLOOD lever
-await page.keyboard.press('w');
-await page.keyboard.press('w');
-await shot('1-cover.jpg');            // filled satchel, water rising again
+await page.keyboard.press('c');       // FLOOD lever by keyboard
 for(let i=0;i<8&&(await state()).water<72;i++) await page.keyboard.press('w');
 s=await state();
 const keyY=800-(s.water/100)*560+26;
 await shot('3-flood.jpg');            // brass key riding the surface
 await click(720,keyY);                // take the floating key
-await click(180,686);                 // SHUT lever
-await click(740,262);                 // ledger chain (Low Ledger tide)
-await click(540,262);                 // bell chain (Drowned Bell tide)
-await click(640,262);                 // key chain (Key Water tide)
+await page.keyboard.press('x');       // SHUT lever by keyboard
+await page.keyboard.press('d');       // ledger chain (Low Ledger tide)
+await page.keyboard.press('a');       // bell chain (Drowned Bell tide)
+await page.keyboard.press('s');       // key chain (Key Water tide)
 await shot('4-escape.jpg');           // debrief with real action count
 s=await state();
 console.log('playtest',JSON.stringify({escaped:s.escaped,minutes:s.minutes,

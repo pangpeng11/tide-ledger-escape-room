@@ -10,40 +10,43 @@ export const CHAINS=[
 ];
 export function drawChainHoist(c,s){
   // hatch door in the arch
-  const hg=c.createLinearGradient(430,54,850,354);
+  const hg=c.createLinearGradient(405,52,875,392);
   hg.addColorStop(0,s.escaped?'#4a6b50':'#33454e');
   hg.addColorStop(1,s.escaped?'#2c4a34':'#1a2a33');
-  c.fillStyle=hg; roundRect(c,430,54,420,300,52); c.fill();
+  c.fillStyle=hg; roundRect(c,405,52,470,340,56); c.fill();
   // timber planks and iron bands: a door, not a panel
-  c.save(); roundRect(c,430,54,420,300,52); c.clip();
+  c.save(); roundRect(c,405,52,470,340,56); c.clip();
   c.strokeStyle='rgba(10,20,26,.55)'; c.lineWidth=5;
   for(let i=1;i<5;i++){ c.beginPath();
-    c.moveTo(430+i*84,54); c.lineTo(430+i*84,354); c.stroke(); }
+    c.moveTo(405+i*94,52); c.lineTo(405+i*94,392); c.stroke(); }
   c.fillStyle='rgba(24,17,10,.85)';
-  c.fillRect(430,120,420,26); c.fillRect(430,292,420,26);
+  c.fillRect(405,124,470,28); c.fillRect(405,322,470,28);
   c.fillStyle='#c9a227';
-  for(let i=0;i<6;i++) for(const by of [133,305]){
-    c.beginPath(); c.arc(472+i*68,by,6,0,Math.PI*2); c.fill(); }
+  for(let i=0;i<6;i++) for(const by of [138]){
+    c.beginPath(); c.arc(452+i*76,by,6,0,Math.PI*2); c.fill(); }
   c.restore();
-  c.strokeStyle='#8a6d2f'; c.lineWidth=8; roundRect(c,430,54,420,300,52); c.stroke();
+  c.strokeStyle='#8a6d2f'; c.lineWidth=8; roundRect(c,405,52,470,340,56); c.stroke();
   if(s.escaped){ c.fillStyle='#f4e3b2'; c.font='700 30px Georgia,serif';
     c.textAlign='center'; c.fillText('HATCH OPEN',640,104); }
   CHAINS.forEach(ch=>{
     const done=CHAIN_ORDER.indexOf(ch.id)<s.chainStep;
     c.strokeStyle=done?'#57e6a9':'#c8d8da'; c.lineWidth=4;
-    for(let ly=96;ly<236;ly+=22){
+    for(let ly=92;ly<248;ly+=22){
       c.beginPath(); c.ellipse(ch.x,ly,8,12,0,0,Math.PI*2); c.stroke(); }
-    drawToken(c,ch.id,ch.x,272,done);
+    drawToken(c,ch.id,ch.x,282,done);
     // evidence engraved on the token itself: a tide name to match
     // against the ledger page's list, in arrival order
-    c.fillStyle=done?'#57e6a9':'#e8d9a8'; c.font='700 18px Georgia,serif';
+    c.fillStyle=done?'#57e6a9':'#e8d9a8'; c.font='700 25px Georgia,serif';
     c.textAlign='center';
     const words=CHAIN_TIDES[ch.id].toUpperCase().split(' ');
-    c.fillText(words[0],ch.x,326); c.fillText(words[1],ch.x,348);
+    c.fillText(words[0],ch.x,342); c.fillText(words[1],ch.x,372);
   });
-  c.font='700 20px Georgia,serif';
-  c.fillStyle=s.oiled?'#57e6a9':'#ff9d7a';
-  c.fillText(s.oiled?'chain oiled':'chain jammed dry',640,386);
+  // the rule, carved in the beam under the hatch, free to read:
+  // the third text surface in the room, and the last
+  c.fillStyle='#2a2118'; roundRect(c,415,404,450,44,8); c.fill();
+  c.strokeStyle='#8a6d2f'; c.lineWidth=3; roundRect(c,415,404,450,44,8); c.stroke();
+  c.fillStyle='#f4e3b2'; c.font='700 25px Georgia,serif'; c.textAlign='center';
+  c.fillText('CHAINS ANSWER IN TIDE ORDER',640,434);
   c.textAlign='left';
 }
 function drawToken(c,id,x,y,done){
@@ -66,6 +69,6 @@ function drawToken(c,id,x,y,done){
 }
 export function chainAt(mx,my){
   for(const ch of CHAINS)
-    if(mx>ch.x-56&&mx<ch.x+56&&my>220&&my<345) return ch.id;
+    if(mx>ch.x-58&&mx<ch.x+58&&my>230&&my<392) return ch.id;
   return null;
 }

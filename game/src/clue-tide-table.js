@@ -6,12 +6,9 @@ import {TIDE_TABLE} from './ledger-twelve-tides.js';
 export const TABLE_BOX = {x:36,y:28,w:300,h:262};
 export function drawTideTable(c,s){
   const {x,y,w,h}=TABLE_BOX;
-  c.fillStyle='#2a2118'; roundRect(c,x-8,y-8,w+16,h+16,12); c.fill();
-  c.fillStyle='#17333d'; roundRect(c,x,y,w,h,8); c.fill();
-  c.strokeStyle='#8a6d2f'; c.lineWidth=3; roundRect(c,x,y,w,h,8); c.stroke();
-  for(const [nx,ny] of [[x+14,y+14],[x+w-14,y+14],[x+14,y+h-14],[x+w-14,y+h-14]]){
-    c.fillStyle='#c9a227'; c.beginPath(); c.arc(nx,ny,5,0,Math.PI*2); c.fill();
-  }
+  // numerals carved straight into the chamber wall: one text surface,
+  // no framed panel competing with the hatch for the eye
+  c.fillStyle='rgba(10,28,36,.55)'; roundRect(c,x,y,w,h,10); c.fill();
   c.fillStyle='#f4e3b2'; c.font='700 26px Georgia,serif'; c.textAlign='center';
   c.fillText('TIDE TABLE', x+w/2, y+40);
   c.font='700 19px Georgia,serif'; c.fillStyle='#9fd8d2';

@@ -31,7 +31,7 @@ function chamber(c,s){
   g.addColorStop(0,'#16323e'); g.addColorStop(.62,'#123a44'); g.addColorStop(1,'#07151c');
   c.fillStyle=g; c.fillRect(0,0,1280,800);
   // stone courses, irregular
-  c.strokeStyle='rgba(160,210,205,.10)'; c.lineWidth=2;
+  c.strokeStyle='rgba(160,210,205,.06)'; c.lineWidth=2;
   for(let y=56;y<720;y+=58){ c.beginPath(); c.moveTo(0,y); c.lineTo(1280,y); c.stroke(); }
   for(let row=0;row<12;row++) for(let x=(row%2)*70;x<1280;x+=140){
     c.beginPath(); c.moveTo(x,row*58+56); c.lineTo(x,row*58+114); c.stroke();
@@ -66,7 +66,7 @@ function shelfAndGrate(c,s,t){
 function floatingThings(c,s,t){
   // Hidden until conditions reveal them: the oil can shows only once
   // the shelf emerges, the key only once high water stirs the grate.
-  if(!s.inv.oil&&s.water<=35){
+  if(!s.inv.oil&&s.water<=25){
     const p=oilPos(s,t);
     c.fillStyle='#e8b93c'; roundRect(c,p.x-22,p.y-20,44,42,6); c.fill();
     c.fillStyle='#2a2118'; c.font='700 16px Georgia,serif'; c.textAlign='center';
@@ -83,19 +83,21 @@ function floatingThings(c,s,t){
 // The earned page: twelve tides in arrival order, no chain marks.
 // Matching the engraved tide names to this list is the player's work.
 function drawLedger(c,s){
-  c.fillStyle='rgba(4,16,22,.8)'; c.fillRect(0,0,1280,800);
-  c.fillStyle='#f2e6c4'; roundRect(c,320,56,640,688,18); c.fill();
-  c.strokeStyle='#8a6d2f'; c.lineWidth=5; roundRect(c,320,56,640,688,18); c.stroke();
-  c.fillStyle='#2a2118'; c.font='700 38px Georgia,serif'; c.textAlign='center';
-  c.fillText('THE KEEPER\u2019S PAGE',640,118);
-  c.font='23px Georgia,serif';
+  c.fillStyle='rgba(4,16,22,.86)'; c.fillRect(0,0,1280,800);
+  c.fillStyle='#f2e6c4'; roundRect(c,190,44,900,712,18); c.fill();
+  c.strokeStyle='#8a6d2f'; c.lineWidth=5; roundRect(c,190,44,900,712,18); c.stroke();
+  c.fillStyle='#2a2118'; c.font='700 46px Georgia,serif'; c.textAlign='center';
+  c.fillText('THE KEEPER\u2019S PAGE',640,116);
+  c.font='700 25px Georgia,serif'; c.fillStyle='#5a4632';
+  c.fillText('the twelve tides, in the order they arrive',640,156);
   TIDES.forEach((tide,i)=>{
-    const y=168+i*40;
-    c.fillStyle='#2a2118'; c.textAlign='left';
-    c.fillText(`${i+1}.  ${tide.name}`,420,y);
+    const col=i<6?0:1, row=i%6, x=300+col*430, y=232+row*68;
+    c.fillStyle='#2a2118'; c.textAlign='left'; c.font='700 34px Georgia,serif';
+    c.fillText(`${i+1}.`,x,y);
+    c.font='34px Georgia,serif'; c.fillText(tide.name,x+64,y);
   });
-  c.fillStyle='#7a1f1f'; c.font='italic 700 26px Georgia,serif'; c.textAlign='center';
-  c.fillText('\u201CThe seal holds at seven. The glass lies.\u201D',640,690);
+  c.fillStyle='#7a1f1f'; c.font='italic 700 32px Georgia,serif'; c.textAlign='center';
+  c.fillText('\u201CThe seal holds at seven. The glass lies.\u201D',640,694);
   c.textAlign='left';
 }
 function drawDebrief(c,s){
@@ -107,14 +109,18 @@ function drawDebrief(c,s){
   c.font='700 120px Georgia,serif'; c.fillStyle='#57e6a9';
   c.fillText(s.escaped?gradeOf(s):'\u2715',640,402);
   c.fillStyle='#f7f0d8'; c.font='26px Georgia,serif';
-  c.fillText(`${s.minutes} minutes to spare \u00B7 ${s.actions} actions \u00B7 ${s.hints} hints`,640,478);
+  c.fillText(s.escaped
+    ?`${s.minutes} minutes to spare \u00B7 ${s.actions} actions \u00B7 ${s.hints} hints`
+    :s.minutes<=0?`out of minutes \u00B7 ${s.actions} actions \u00B7 ${s.hints} hints`
+    :`water at ${s.water} \u00B7 ${s.minutes} minutes left \u00B7 ${s.actions} actions`,640,478);
   c.fillText('press R to keep the chamber again',640,530);
   c.textAlign='left';
 }
 
 // A swinging keeper's lamp over the hatch: the centre focus breathes.
 // Still mode passes t=0 through drawRoom callers, keeping shots exact.
-export const HINT_DISC={x:96,y:748,r:34}, WAIT_DISC={x:1184,y:748,r:34};
+export const HINT_DISC={x:96,y:748,r:34}, WAIT_DISC={x:1184,y:748,r:34},
+  MUTE_DISC={x:1096,y:748,r:34};
 function lampAndDrips(c,s){
   const sway=Math.sin((s.actions||0)*.7)*10;
   const lx=640+sway, ly=92;
@@ -134,11 +140,11 @@ function lampAndDrips(c,s){
 // Hint and wait are brass discs on the floor, labelled on screen and
 // clickable — no hidden keys.
 function hintWaitDiscs(c,s){
-  for(const [d,label] of [[HINT_DISC,'H HINT'],[WAIT_DISC,'W WAIT']]){
+  for(const [d,label] of [[HINT_DISC,'H HINT'],[MUTE_DISC,'M MUTE'],[WAIT_DISC,'W WAIT']]){
     c.fillStyle='#2a2118'; c.beginPath(); c.arc(d.x,d.y,d.r,0,Math.PI*2); c.fill();
     c.strokeStyle='#c9a227'; c.lineWidth=3;
     c.beginPath(); c.arc(d.x,d.y,d.r,0,Math.PI*2); c.stroke();
-    c.fillStyle='#f4e3b2'; c.font='700 17px Georgia,serif'; c.textAlign='center';
+    c.fillStyle='#f4e3b2'; c.font='700 15px Georgia,serif'; c.textAlign='center';
     c.fillText(label,d.x,d.y+6);
   }
   c.textAlign='left';
