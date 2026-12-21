@@ -9,7 +9,7 @@ function guided(s){ const seq=[...'4173'].map(d=>({type:'key',digit:d}));
   s=reduce(s,{type:'sluice',mode:'flood'});
   while(s.water<70&&!s.drowned) s=reduce(s,{type:'wait'});
   s=reduce(s,{type:'take-key'}); s=reduce(s,{type:'sluice',mode:'shut'});
-  for(const chain of ['bell','ledger','key']) s=reduce(s,{type:'chain',chain});
+  for(const chain of ['ledger','bell','key']) s=reduce(s,{type:'chain',chain});
   return s; }
 const win=guided(initialState());
 console.log('guided escaped',win.escaped,'minutes left',win.minutes,'fails',win.fails);
@@ -25,7 +25,7 @@ const pool=[{type:'wait'},{type:'dial',dir:1},{type:'dial',dir:-1},{type:'take-o
  {type:'oil-chain'},{type:'hint'},{type:'sluice',mode:'shut'}];
 let escapes=0; const N=300;
 for(let i=0;i<N;i++){ let s=initialState();
-  for(let step=0;step<55&&!s.escaped&&!s.drowned;step++)
+  for(let step=0;step<40&&!s.escaped&&!s.drowned;step++)
     s=reduce(s,rnd()<.55?guidedStep(s):pool[Math.floor(rnd()*pool.length)]);
   if(s.escaped) escapes++; }
 function guidedStep(s){ if(!s.gateOpen) return {type:'key',digit:'4173'[s.keypad.length]};
@@ -35,7 +35,7 @@ function guidedStep(s){ if(!s.gateOpen) return {type:'key',digit:'4173'[s.keypad
   if(!s.oiled) return {type:'oil-chain'};
   if(!s.inv.key) return s.water<70?(s.sluice==='flood'?{type:'wait'}:{type:'sluice',mode:'flood'}):{type:'take-key'};
   if(s.sluice!=='shut') return {type:'sluice',mode:'shut'};
-  return {type:'chain',chain:['bell','ledger','key'][s.chainStep]}; }
+  return {type:'chain',chain:['ledger','bell','key'][s.chainStep]}; }
 console.log(`random-clue keepers escaped ${escapes}/${N}`);
 if(escapes===0) process.exit(1);
 console.log('SWEEP PASS');
