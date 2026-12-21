@@ -7,15 +7,16 @@ import {keyAt,crankAt} from './lock-keypad-gate.js';
 import {chainAt} from './lock-chain-hoist.js';
 import {DIAL,LEVERS} from './lock-pressure-dial.js';
 import {TABLE_BOX} from './clue-tide-table.js';
-import {SATCHEL} from './inventory-satchel.js';
+import {SATCHEL,slotAt} from './inventory-satchel.js';
 import {keyPos,oilPos} from './water-budget.js';
 import {CLOCK} from './tide-clock.js';
 
 const canvas=document.getElementById('room');
 const c=canvas.getContext('2d');
 let s=initialState();
-let audio=null, lastProgressAt=performance.now(), lastMilestoneKey='';
+let audio=null, muted=false, lastProgressAt=performance.now(), lastMilestoneKey='';
 function beep(f,d=.09){
+  if(muted) return;
   try{
     audio=audio||new (window.AudioContext||window.webkitAudioContext)();
     const o=audio.createOscillator(),g=audio.createGain();
@@ -57,6 +58,9 @@ requestAnimationFrame(frame);
 canvas.addEventListener('click',e=>{
   const r=canvas.getBoundingClientRect();
   const mx=(e.clientX-r.left)*1280/r.width, my=(e.clientY-r.top)*800/r.height;
+  // The open page blocks the room: a click only closes it, never pulls
+  // a chain or presses a key hidden behind the ledger.
+  if(s.focus==='ledger') return act({type:'focus',focus:'room'});
   const k=keyAt(mx,my); if(k) return act({type:'key',digit:k});
   if(Math.hypot(mx-DIAL.x,my-DIAL.y)<DIAL.r+16)
     return act({type:'dial',dir:mx<DIAL.x?-1:1});
@@ -68,7 +72,7 @@ canvas.addEventListener('click',e=>{
   const oil=oilPos(s), key=keyPos(s);
   if(!s.inv.key&&s.water>=55&&Math.abs(mx-key.x)<72&&Math.abs(my-key.y)<64)
     return act({type:'take-key'});
-  if(!s.inv.oil&&s.water<=35&&Math.abs(mx-oil.x)<60&&Math.abs(my-oil.y)<56)
+  if(!s.inv.oil&&s.water<=25&&Math.abs(mx-oil.x)<60&&Math.abs(my-oil.y)<56)
     return act({type:'take-oil'});
   if(Math.hypot(mx-HINT_DISC.x,my-HINT_DISC.y)<HINT_DISC.r+8)
     return act({type:'hint',idle:performance.now()-lastProgressAt>45000});
@@ -80,20 +84,39 @@ canvas.addEventListener('click',e=>{
     return act({type:'read-table'});
   if(Math.hypot(mx-CLOCK.x,my-CLOCK.y)<CLOCK.r+10) return act({type:'wait'});
   if(mx>SATCHEL.x&&mx<SATCHEL.x+SATCHEL.w&&my>SATCHEL.y&&my<SATCHEL.y+SATCHEL.h){
-    if(s.inv.oil&&!s.oiled) return act({type:'oil-chain'});
-    return act({type:'focus',focus:s.focus==='ledger'?'room':'ledger'});
+    const slot=slotAt(mx,my);
+    if(slot==='oil'&&s.inv.oil&&!s.oiled) return act({type:'oil-chain'});
+    if(slot==='page') return act({type:'focus',focus:'ledger'});
+    if(slot==='oil'&&!s.inv.oil) return act({type:'focus',focus:'room',
+      msg:'Empty hook. The oil can waits on the low shelf.'});
+    return act({type:'focus',focus:'room',
+      msg:'Satchel: click the oil to oil the chain, the page to read it.'});
   }
-  if(s.focus==='ledger') return act({type:'focus',focus:'room'});
 });
 addEventListener('keydown',e=>{
+  const key=e.key.toLowerCase();
+  if(key==='m'){ muted=!muted; return; }
+  if(key==='r'){ s=initialState(); lastProgressAt=performance.now(); return; }
+  if(s.focus==='ledger'){ if(key==='l') act({type:'focus',focus:'room'}); return; }
   if(/^[0-9]$/.test(e.key)) act({type:'key',digit:e.key});
   else if(e.key==='ArrowRight'||e.key==='ArrowUp') act({type:'dial',dir:1});
   else if(e.key==='ArrowLeft'||e.key==='ArrowDown') act({type:'dial',dir:-1});
-  else if(e.key==='h'||e.key==='H')
+  else if(key==='z') act({type:'sluice',mode:'drain'});
+  else if(key==='x') act({type:'sluice',mode:'shut'});
+  else if(key==='c') act({type:'sluice',mode:'flood'});
+  else if(key==='a') act({type:'chain',chain:'bell'});
+  else if(key==='s') act({type:'chain',chain:'key'});
+  else if(key==='d') act({type:'chain',chain:'ledger'});
+  else if(key==='o') act({type:'oil-chain'});
+  else if(e.key===' '||e.key==='Enter'){ e.preventDefault();
+    if(s.gateOpen&&!s.inv.crank) act({type:'take-crank'});
+    else if(!s.inv.oil&&s.water<=25) act({type:'take-oil'});
+    else if(!s.inv.key&&s.water>=70) act({type:'take-key'});
+    else if(s.inv.oil&&!s.oiled) act({type:'oil-chain'});
+    else act({type:'wait'}); }
+  else if(key==='h')
     act({type:'hint',idle:performance.now()-lastProgressAt>45000});
-  else if(e.key==='w'||e.key==='W') act({type:'wait'});
-  else if(e.key==='r'||e.key==='R'){ s=initialState(); lastProgressAt=performance.now(); }
-  else if(e.key==='l'||e.key==='L')
-    act({type:'focus',focus:s.focus==='ledger'?'room':'ledger'});
+  else if(key==='w') act({type:'wait'});
+  else if(key==='l') act({type:'focus',focus:'ledger'});
 });
-window.__tideLedger={get state(){return s;},act};
+window.__tideLedger={get state(){return s;},get muted(){return muted;},act};

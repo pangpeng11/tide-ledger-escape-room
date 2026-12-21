@@ -9,7 +9,7 @@ import {KEYPAD_CODE,DIAL_TARGET,CHAIN_ORDER,TOTAL_MINUTES,needleReading}
 import {risePerAction,sluiceDelta} from './faults-leak-jam-gauge.js';
 
 export function initialState(){
-  return {water:42,minutes:TOTAL_MINUTES,actions:0,fails:0,stall:0,hints:0,
+  return {water:38,minutes:TOTAL_MINUTES,actions:0,fails:0,stall:0,hints:0,sealWarned:false,sealSolved:false,
     keypad:'',gateOpen:false,dial:3,sluice:'shut',chainStep:0,
     escaped:false,drowned:false,
     inv:{oil:false,key:false,page:false,crank:false},
@@ -21,7 +21,11 @@ function minute(s){
   if(s.sluice==='drain') s.water-=sluiceDelta(s,'drain');
   else if(s.sluice==='flood') s.water+=sluiceDelta(s,'flood');
   else s.water+=risePerAction(s);
-  s.water=Math.max(0,Math.min(100,s.water));
+  // Overflow spillway: with the sluice not flooding, water spills at 92,
+  // so one wrong final pull cannot drown a keeper who shut the sluice.
+  // Leaving FLOOD running can still push the room to 100.
+  const cap=s.sluice==='flood'?100:92;
+  s.water=Math.max(0,Math.min(cap,s.water));
   if((s.water>=100||s.minutes<=0)&&!s.escaped) s.drowned=true;
 }
 function spend(s,cost){ for(let i=0;i<cost&&!s.drowned;i++) minute(s); return s; }
@@ -49,7 +53,7 @@ export function reduce(state,action){
         return s; }
       if(s.keypad===KEYPAD_CODE){
         s.gateOpen=true; s.inv.page=true;
-        return milestone(s,'The gate sighs open. A ledger page, and the crank.');
+        return milestone(s,'Gate open: ledger page earned, crank behind the bars.');
       }
       s.keypad='';
       return blunder(s,'Wrong code. The gate drinks three minutes.',3);
@@ -67,12 +71,14 @@ export function reduce(state,action){
       if(s.sluice===action.mode)
         return refuse(s,'The sluice already runs that way.');
       if(s.dial===DIAL_TARGET){
-        s.sluice=action.mode;
+        s.sluice=action.mode; s.sealSolved=true;
         return milestone(s,action.mode==='drain'
           ?'The seal sings. Water pulls away from the low shelf.'
           :'The seal sings. Water climbs toward the grate.');
       }
       if(Math.abs(s.dial-DIAL_TARGET)>=3&&!s.faults.leak){
+        if(!s.sealWarned){ s.sealWarned=true;
+          return blunder(s,'The seal groans a warning — pressure far wrong. Again and it bursts.',1); }
         s.faults.leak=true;
         return blunder(s,'The seal bursts! Water finds a new way in.',2);
       }
@@ -81,12 +87,12 @@ export function reduce(state,action){
     case 'take-oil':
       if(s.inv.oil) return refuse(s,'The oil can is already in your satchel.');
       if(s.water<=25){ s.inv.oil=true;
-        return milestone(s,'Something brass-coloured on the shelf: an oil can.'); }
+        return milestone(s,'Oil can taken — click it in the satchel to oil the chain.'); }
       return refuse(s,'The low shelf is still drowned. Nothing shows.');
     case 'take-key':
       if(s.inv.key) return refuse(s,'The brass key is already in your satchel.');
       if(s.water>=70){ s.inv.key=true;
-        return milestone(s,'The brass key rides the surface into your hand.'); }
+        return milestone(s,'Brass key taken. Shut the sluice, then pull in tide order.'); }
       return refuse(s,s.water>=55
         ?'Something brass stirs below the surface, out of reach.'
         :'The grate is dark and deep. Nothing shows.');
@@ -128,7 +134,8 @@ export function reduce(state,action){
 export function hintFor(s){
   if(!s.gateOpen) return 'Hint: low to high, count each rise.';
   if(!s.inv.crank) return 'Hint: take what the gate was guarding.';
-  if(!s.inv.oil) return 'Hint: rest is three; what does the needle say?';
+  if(!s.sealSolved) return 'Hint: rest is three; what does the needle say?';
+  if(!s.inv.oil) return 'Hint: drain until the low shelf stands clear.';
   if(!s.oiled) return 'Hint: a dry chain wants the oil can.';
   if(!s.inv.key) return 'Hint: what the grate hides, high water lifts.';
   return 'Hint: match each engraving to the page, in tide order.';
