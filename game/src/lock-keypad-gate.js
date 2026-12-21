@@ -14,7 +14,7 @@ export function drawKeypadGate(c,s){
   for(let i=0;i<6;i++){ const bx=x+34+i*46;
     c.beginPath(); c.moveTo(bx,y+16); c.lineTo(bx,y+150); c.stroke(); }
   c.fillStyle='#f4e3b2'; c.font='700 27px Georgia,serif'; c.textAlign='center';
-  c.fillText(s.gateOpen?'GATE OPEN':'BRASS GATE',x+w/2,y+188);
+  c.fillText(s.gateOpen?'GATE OPEN':'BRASS GATE',x+w/2,y+152);
   // crank hanging behind the bars until taken
   if(!s.inv.crank){
     c.globalAlpha=s.gateOpen?1:.45;
@@ -30,7 +30,7 @@ export function drawKeypadGate(c,s){
   c.strokeStyle='#c9a227'; c.lineWidth=4; roundRect(c,k.x-12,k.y-64,k.w+24,k.h+84,14); c.stroke();
   c.fillStyle='#07151c'; roundRect(c,k.x+14,k.y-50,k.w-28,42,8); c.fill();
   c.fillStyle='#57e6a9'; c.font='700 34px monospace';
-  c.fillText((s.keypad+'····').slice(0,4).split('').join(' '),k.x+k.w/2,k.y-18);
+  c.fillText(s.gateOpen?'O P E N':(s.keypad+'····').slice(0,4).split('').join(' '),k.x+k.w/2,k.y-18);
   KEYS.forEach((key,i)=>{ if(!key) return;
     const kx=k.x+8+(i%3)*60, ky=k.y+8+Math.floor(i/3)*60;
     c.fillStyle='#3a2d1a'; roundRect(c,kx,ky,52,50,9); c.fill();

@@ -4,14 +4,20 @@
 export const WATER_FLOOR = 800, WATER_SPAN = 560;
 export function waterTopY(water){ return WATER_FLOOR - (water/100)*WATER_SPAN; }
 export function keyPos(s,t=0){
-  const grateY = 618, surface = waterTopY(s.water) + 26;
-  const y = s.water>=40 ? Math.min(grateY, surface + Math.sin(t/600)*4) : grateY;
-  return {x:720, y};
+  // The key stirs in the grate, then rides the surface once the flood
+  // is deep enough to lift it clear (reachable at water >= 70).
+  const grateY = 618;
+  if(s.water<55) return {x:720, y:grateY};
+  const lift = Math.min(1,(s.water-55)/15);
+  const surface = waterTopY(s.water) + 26 + Math.sin(t/600)*4;
+  return {x:720, y:grateY + (surface-grateY)*lift};
 }
 export function oilPos(s,t=0){
-  const shelfY = 622, surface = waterTopY(s.water) + 30;
-  const y = s.water>25 ? Math.min(shelfY, surface + Math.sin(t/700+2)*4) : shelfY;
-  return {x:470, y};
+  // Tethered to the low shelf: it bobs against its rope when drowned,
+  // but only a drained shelf lets you take it.
+  const shelfY = 622;
+  const bob = s.water>25 ? Math.min(26,(s.water-25)*.7) + Math.sin(t/700+2)*3 : 0;
+  return {x:470, y:shelfY-bob};
 }
 export function drawWater(c,s,t){
   const top = waterTopY(s.water);

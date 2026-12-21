@@ -11,8 +11,8 @@ export const CHAINS=[
 export function drawChainHoist(c,s){
   // hatch door in the arch
   c.fillStyle=s.escaped?'#3d5a44':'#24343c';
-  roundRect(c,452,64,376,252,90); c.fill();
-  c.strokeStyle='#8a6d2f'; c.lineWidth=7; roundRect(c,452,64,376,252,90); c.stroke();
+  roundRect(c,452,64,376,252,44); c.fill();
+  c.strokeStyle='#8a6d2f'; c.lineWidth=7; roundRect(c,452,64,376,252,44); c.stroke();
   c.strokeStyle='rgba(180,200,205,.35)'; c.lineWidth=4;
   for(let i=0;i<4;i++){ c.beginPath();
     c.moveTo(500+i*92,86); c.lineTo(500+i*92,300); c.stroke(); }

@@ -107,7 +107,10 @@ export function reduce(state,action){
       }
       s.hints++; s.stall=0; s.msg=hintFor(s); return tick(s,3);
     }
-    case 'wait': return progress(s,'You watch the water decide.');
+    case 'wait': return progress(s,s.sluice==='flood'
+      ?'Water climbs. Something brass stirs in the grate.'
+      :s.sluice==='drain'?'Water pulls away from the low shelf.'
+      :'You watch the water decide.');
     default: return s;
   }
 }

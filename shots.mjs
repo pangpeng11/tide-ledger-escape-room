@@ -1,44 +1,101 @@
-// Deterministic screenshot capture: serve game/, render each preset at 1280x800.
+// Screenshot capture from REAL play: mouse clicks and key presses drive
+// the game to each moment; no preset states. ?still=1 only freezes the
+// water shimmer so captures are deterministic.
 import {createServer} from 'node:http';
 import {createReadStream,existsSync,mkdirSync,statSync} from 'node:fs';
 import {extname,join,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 let pw; try{ pw=await import('playwright-core'); }
 catch{ pw=await import('/home/hatch/workspace/makefun-flight-game/entry/node_modules/playwright-core/index.mjs'); }
-const root=fileURLToPath(new URL('.',import.meta.url)); const game=resolve(root,'game');
+const root=fileURLToPath(new URL('.',import.meta.url));
+const game=resolve(root,'game');
 const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
-const server=createServer((req,res)=>{ let p=decodeURIComponent(new URL(req.url,'http://x').pathname);
-  if(p.endsWith('/')) p+='index.html'; const f=resolve(join(game,p));
+const server=createServer((req,res)=>{
+  let p=decodeURIComponent(new URL(req.url,'http://x').pathname);
+  if(p.endsWith('/')) p+='index.html';
+  const f=resolve(join(game,p));
   if(!f.startsWith(game+sep)||!existsSync(f)) return res.writeHead(404).end();
   res.writeHead(200,{'content-type':MIME[extname(f)]||'application/octet-stream'});
-  createReadStream(f).pipe(res); });
+  createReadStream(f).pipe(res);
+});
 await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const port=server.address().port;
 const browser=await pw.chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const page=await browser.newPage({viewport:{width:1280,height:800}});
-let errors=0; page.on('pageerror',e=>{errors++;console.error('PAGEERROR',e.message);});
+let errors=0;
+page.on('pageerror',e=>{errors++;console.error('PAGEERROR',e.message);});
 page.on('console',m=>{ if(m.type()==='error'){errors++;console.error('CONSOLE',m.text());} });
 mkdirSync(join(root,'screenshots'),{recursive:true});
-const plan=[['1-cover.jpg','cover'],['2-keypad.jpg','keypad'],['3-flood.jpg','ledger'],['4-escape.jpg','escape']];
-for(const [name,shot] of plan){
-  await page.goto(`http://127.0.0.1:${port}/index.html?shot=${shot}`);
-  await page.waitForTimeout(350);
+const state=()=>page.evaluate(()=>window.__tideLedger.state);
+const click=(x,y)=>page.mouse.click(x,y);
+async function shot(name){
+  await page.waitForTimeout(250);
   await page.screenshot({path:join(root,'screenshots',name),type:'jpeg',quality:88});
-  console.log('shot',name); }
-// playtest: full solution through real input API
-await page.goto(`http://127.0.0.1:${port}/index.html`);
-const result=await page.evaluate(()=>{ const g=window.__tideLedger;
-  const seq=[...'4173'].map(d=>({type:'key',digit:d}));
-  seq.push({type:'take-crank'},{type:'dial',dir:1},{type:'dial',dir:1},{type:'dial',dir:1},{type:'dial',dir:1},
-    {type:'sluice',mode:'drain'});
-  seq.forEach(a=>g.act(a));
-  while(g.state.water>25) g.act({type:'wait'});
-  [{type:'take-oil'},{type:'oil-chain'},{type:'sluice',mode:'flood'}].forEach(a=>g.act(a));
-  while(g.state.water<70) g.act({type:'wait'});
-  [{type:'take-key'},{type:'sluice',mode:'shut'},{type:'chain',chain:'bell'},{type:'chain',chain:'ledger'},{type:'chain',chain:'key'}]
-    .forEach(a=>g.act(a));
-  const s=g.state;
-  return {escaped:s.escaped,minutes:s.minutes,water:s.water,fails:s.fails}; });
-console.log('playtest',JSON.stringify(result),'errors',errors);
+  const s=await state();
+  console.log('shot',name,JSON.stringify({water:s.water,minutes:s.minutes,
+    actions:s.actions,escaped:s.escaped,inv:s.inv}));
+}
+
+// --- behaviour checks on a fresh run ---
+await page.goto(`http://127.0.0.1:${port}/index.html?still=1`);
+await page.keyboard.press('l'); // ledger before earning the page
+let s=await state();
+console.log('ledger locked early:',s.focus==='room'&&!s.inv.page);
+if(s.focus!=='room') process.exit(1);
+// hint: six non-milestone actions, then H must grant a paid hint
+for(let i=0;i<6;i++) await page.keyboard.press(i%2?'ArrowLeft':'ArrowRight');
+await page.keyboard.press('h');
+s=await state();
+console.log('hint after stall:',s.hints===1,'minutes',s.minutes);
+if(s.hints!==1) process.exit(1);
+// single animation loop: frame rate must not grow after many actions
+const frames=()=>page.evaluate(()=>new Promise(res=>{
+  let n=0; const t0=performance.now();
+  const step=()=>{ n++; if(performance.now()-t0<600) requestAnimationFrame(step); else res(n); };
+  requestAnimationFrame(step);
+}));
+const f1=await frames();
+for(let i=0;i<20;i++) await page.keyboard.press(i%2?'ArrowLeft':'ArrowRight');
+const f2=await frames();
+console.log('frames/600ms before',f1,'after 20 actions',f2);
+if(f2>f1*1.8+10) process.exit(1);
+
+// --- the real playthrough that becomes the screenshots ---
+await page.goto(`http://127.0.0.1:${port}/index.html?still=1`);
+await click(180,150);                 // read the tide table
+await page.keyboard.type('41');
+await shot('2-keypad.jpg');           // mid-code, rings in plain sight
+await page.keyboard.type('73');       // gate opens, page earned
+await click(1098,280);                // take the crank behind the bars
+for(let i=0;i<4;i++) await click(240,468); // dial up: needle 1 -> 5
+s=await state();
+console.log('needle check dial',s.dial);
+await click(108,630);                 // DRAIN lever
+for(let i=0;i<6&&(await state()).water>25;i++) await page.keyboard.press('w');
+await click(470,622);                 // take the oil from the low shelf
+await click(500,740);                 // satchel: oil the chain
+await click(252,630);                 // FLOOD lever
+await page.keyboard.press('w');
+await page.keyboard.press('w');
+await shot('1-cover.jpg');            // filled satchel, water rising again
+for(let i=0;i<8&&(await state()).water<72;i++) await page.keyboard.press('w');
+s=await state();
+const keyY=800-(s.water/100)*560+26;
+await shot('3-flood.jpg');            // brass key riding the surface
+await click(720,keyY);                // take the floating key
+await click(180,686);                 // SHUT lever
+await click(740,262);                 // ledger chain (Low Ledger tide)
+await click(540,262);                 // bell chain (Drowned Bell tide)
+await click(640,262);                 // key chain (Key Water tide)
+await shot('4-escape.jpg');           // debrief with real action count
+s=await state();
+console.log('playtest',JSON.stringify({escaped:s.escaped,minutes:s.minutes,
+  water:s.water,fails:s.fails,actions:s.actions,hints:s.hints}),'errors',errors);
 await browser.close(); server.close();
-if(errors||!result.escaped) process.exit(1);
+for(const n of ['1-cover.jpg','2-keypad.jpg','3-flood.jpg','4-escape.jpg']){
+  const b=statSync(join(root,'screenshots',n)).size;
+  console.log(n,b,'bytes');
+  if(b>262144) process.exit(1);
+}
+if(errors||!s.escaped||s.actions===0) process.exit(1);
+console.log('SHOTS+PLAYTEST PASS');

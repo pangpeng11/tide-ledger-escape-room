@@ -38,11 +38,18 @@ function act(a){
 // ?still=1 freezes the water for deterministic capture; state still comes
 // from real play, never from presets.
 const still=new URLSearchParams(location.search).has('still');
+let lastDrawn='';
 function frame(t){
-  c.save();
-  if(s.shake>0){ c.translate(Math.sin(t/18)*s.shake*.6,0); s.shake--; }
-  drawRoom(c,s,still?0:t);
-  c.restore();
+  // In still (capture) mode, redraw only when state actually changed,
+  // so the page never saturates a throttled CPU between screenshots.
+  const key=still?JSON.stringify(s):'';
+  if(!still||key!==lastDrawn||s.shake>0){
+    lastDrawn=key;
+    c.save();
+    if(s.shake>0){ c.translate(Math.sin(t/18)*s.shake*.6,0); s.shake--; }
+    drawRoom(c,s,still?0:t);
+    c.restore();
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

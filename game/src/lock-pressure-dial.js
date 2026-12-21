@@ -37,7 +37,7 @@ export function drawPressureDial(c,s){
   c.lineTo(x+58,y+6); c.moveTo(x-18,y-26); c.lineTo(x-6,y+34); c.stroke();
   c.fillStyle='#8a6d2f'; c.beginPath(); c.arc(x,y,14,0,Math.PI*2); c.fill();
   c.fillStyle='#f7f0d8'; c.font='700 23px Georgia,serif'; c.textAlign='center';
-  c.fillText('SLUICE',x,y+r+44); c.textAlign='left';
+  c.fillText('SLUICE',x,y-r-28); c.textAlign='left';
   for(const lv of LEVERS) lever(c,lv,s.sluice===lv.mode);
 }
 function lever(c,lv,on){
