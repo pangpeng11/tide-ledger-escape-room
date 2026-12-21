@@ -19,7 +19,7 @@ export function drawPressureDial(c,s){
   c.font='700 24px Georgia,serif'; c.fillStyle='#f7f0d8'; c.textAlign='center';
   c.fillText('SLUICE DIAL',x,y+r+52);
   c.font='19px Georgia,serif'; c.fillStyle='#ff9d7a';
-  c.fillText(`gauge reads ${shown} — cracked`,x,y+58); c.textAlign='left';
+  c.fillText(`gauge reads ${shown} — cracked`,x,y+r+26); c.textAlign='left';
   // drain / flood levers
   lever(c,92,640,'DRAIN',s.sluice==='drain'); lever(c,212,640,'FLOOD',s.sluice==='flood'); lever(c,140,694,'SHUT',s.sluice==='shut');
 }
