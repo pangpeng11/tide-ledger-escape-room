@@ -156,7 +156,7 @@ export function hintFor(s){
   if(!s.inv.oil) return 'Hint: drain until the low shelf stands clear.';
   if(!s.oiled) return 'Hint: a dry chain wants the oil can.';
   if(!s.inv.key) return 'Hint: what the grate hides, high water lifts.';
-  return 'Hint: nearest named tide first, water in the brass band.';
+  return 'Hint: watch the clock, and mind the brass band.';
 }
 export function grade(s){
   if(!s.escaped) return '—';

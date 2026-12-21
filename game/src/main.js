@@ -2,10 +2,10 @@
 // session; actions only change state. Hints unlock after real stall:
 // six actions without a milestone, or 45 idle seconds. Press H.
 import {initialState,reduce} from './state-reducer.js';
-import {drawRoom,HINT_DISC,WAIT_DISC,MUTE_DISC} from './room-render.js';
+import {drawRoom,HINT_BTN,WAIT_BTN,MUTE_BTN} from './room-render.js';
 import {keyAt,crankAt} from './lock-keypad-gate.js';
 import {chainAt} from './lock-chain-hoist.js';
-import {DIAL,LEVERS} from './lock-pressure-dial.js';
+import {DIAL,DIAL_ARROWS,LEVERS} from './lock-pressure-dial.js';
 import {TABLE_BOX} from './clue-tide-table.js';
 import {SATCHEL,slotAt} from './inventory-satchel.js';
 import {keyPos,oilPos} from './water-budget.js';
@@ -62,6 +62,8 @@ canvas.addEventListener('click',e=>{
   // a chain or presses a key hidden behind the ledger.
   if(s.focus==='ledger') return act({type:'focus',focus:'room'});
   const k=keyAt(mx,my); if(k) return act({type:'key',digit:k});
+  for(const ar of DIAL_ARROWS)
+    if(Math.hypot(mx-ar.x,my-ar.y)<ar.r+8) return act({type:'dial',dir:ar.dir});
   if(Math.hypot(mx-DIAL.x,my-DIAL.y)<DIAL.r+16)
     return act({type:'dial',dir:mx<DIAL.x?-1:1});
   for(const lv of LEVERS)
@@ -70,15 +72,15 @@ canvas.addEventListener('click',e=>{
   // floating things first: at high water the key rides up into the
   // chain tokens' band, and its click must win there
   const oil=oilPos(s), key=keyPos(s);
-  if(!s.inv.key&&s.water>=55&&Math.abs(mx-key.x)<72&&Math.abs(my-key.y)<64)
+  if(!s.inv.key&&s.water>=55&&Math.abs(mx-key.x)<72&&Math.abs(my-key.y)<64) // take-key refuses below 70, exactly as Space does
     return act({type:'take-key'});
   if(!s.inv.oil&&s.water<=25&&Math.abs(mx-oil.x)<60&&Math.abs(my-oil.y)<56)
     return act({type:'take-oil'});
-  if(Math.hypot(mx-HINT_DISC.x,my-HINT_DISC.y)<HINT_DISC.r+8)
+  const inBtn=b=>mx>b.x&&mx<b.x+b.w&&my>b.y&&my<b.y+b.h;
+  if(inBtn(HINT_BTN))
     return act({type:'hint',idle:performance.now()-lastProgressAt>45000});
-  if(Math.hypot(mx-MUTE_DISC.x,my-MUTE_DISC.y)<MUTE_DISC.r+8){ muted=!muted; return; }
-  if(Math.hypot(mx-WAIT_DISC.x,my-WAIT_DISC.y)<WAIT_DISC.r+8)
-    return act({type:'wait'});
+  if(inBtn(MUTE_BTN)){ muted=!muted; return; }
+  if(inBtn(WAIT_BTN)) return act({type:'wait'});
   const chain=chainAt(mx,my); if(chain) return act({type:'chain',chain});
   if(crankAt(mx,my)) return act({type:'take-crank'});
   if(mx>TABLE_BOX.x&&mx<TABLE_BOX.x+TABLE_BOX.w&&my>TABLE_BOX.y&&my<TABLE_BOX.y+TABLE_BOX.h)
@@ -112,7 +114,7 @@ addEventListener('keydown',e=>{
   else if(e.key===' '||e.key==='Enter'){ e.preventDefault();
     if(s.gateOpen&&!s.inv.crank) act({type:'take-crank'});
     else if(!s.inv.oil&&s.water<=25) act({type:'take-oil'});
-    else if(!s.inv.key&&s.water>=70) act({type:'take-key'});
+    else if(!s.inv.key&&s.water>=55) act({type:'take-key'}); // reducer: pickup only at water>=70, same as click
     else if(s.inv.oil&&!s.oiled) act({type:'oil-chain'});
     else act({type:'wait'}); }
   else if(key==='h')

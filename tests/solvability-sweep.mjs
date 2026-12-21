@@ -133,4 +133,15 @@ if(escapes===0) process.exit(1);
   console.log('chain order early',early,'late',late,'wait forecast:',s.msg);
   if(early===late||!/Next tide/.test(s.msg)) process.exit(1);
 }
+// key pickup threshold is one rule for click and Space alike:
+// the key stirs from 55 but can only be taken at water >= 70
+{
+  let s=preFinal(initialState()); // key already taken in preFinal; rebuild state
+  s=initialState(); s.water=69;
+  const refused=reduce(s,{type:'take-key'});
+  s.water=70;
+  const taken=reduce(s,{type:'take-key'});
+  console.log('key threshold 69 refused',!refused.inv.key,'70 taken',taken.inv.key);
+  if(refused.inv.key||!taken.inv.key) process.exit(1);
+}
 console.log('SWEEP PASS');
