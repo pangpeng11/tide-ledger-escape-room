@@ -3,7 +3,7 @@ import {initialState,reduce} from '../game/src/state-reducer.js';
 import {chainOrderNow,inHoistBand} from '../game/src/ledger-twelve-tides.js';
 function pullFinal(s){
   // keeper reads clock + depth pillar: shut, wait/drain into the band,
-  // then pull nearest named tide first, recomputing as tides turn
+  // then pull the next name coming first, recomputing as tides turn
   if(s.sluice!=='shut') s=reduce(s,{type:'sluice',mode:'shut'});
   let guard=0;
   while(!s.escaped&&!s.drowned&&guard++<20){
@@ -87,7 +87,7 @@ function guidedHeadroom(){ let s=initialState();
   while(s.water<80) s=reduce(s,{type:'wait'});
   s=reduce(s,{type:'take-key'}); s=reduce(s,{type:'sluice',mode:'shut'});
   const wrong=['bell','key','ledger'].find(c=>c!==chainOrderNow(s.minutes,[])[0]);
-  s=reduce(s,{type:'chain',chain:wrong}); // wrong first pull, costs 4
+  s=reduce(s,{type:'chain',chain:wrong}); // wrong first pull, costs 2 (fair)
   console.log('wrong final pull survived',!s.drowned,'water',s.water);
   if(s.drowned) process.exit(1);
   return pullFinal(s); }
@@ -109,7 +109,7 @@ if(escapes===0) process.exit(1);
   if(escaped!==0) process.exit(1);
 }
 // guesser with the page but random order, ignoring tide and band:
-// wrong pulls cost 4 and the order moves, so blind guessing must fail
+// wrong pulls cost 2 and the order moves, so blind guessing must fail
 {
   let gseed=7; const grnd=()=>{ gseed=(gseed*1103515245+12345)%2147483648; return gseed/2147483648; };
   let escaped=0; const GN=300;
@@ -145,3 +145,25 @@ if(escapes===0) process.exit(1);
   if(refused.inv.key||!taken.inv.key) process.exit(1);
 }
 console.log('SWEEP PASS');
+
+// v7 fairness: hint points at the anchor stamp, wrong chain costs 2,
+// shut sluice still seeps (water rises, explained in the message)
+{
+  let s=initialState(); for(const d of '4173') s=reduce(s,{type:'key',digit:d});
+  s=reduce(s,{type:'take-crank'}); s.stall=6;
+  const hinted=reduce(s,{type:'hint'});
+  console.log('seal hint points at anchor stamp',/anchor stamp/.test(hinted.msg));
+  if(!/anchor stamp/.test(hinted.msg)) process.exit(1);
+  let w=preFinal(initialState()); w=reduce(w,{type:'sluice',mode:'shut'});
+  const before=w.minutes;
+  const wrong=['bell','key','ledger'].find(c=>c!==chainOrderNow(w.minutes,[])[0]);
+  w=reduce(w,{type:'chain',chain:wrong});
+  console.log('wrong chain fair cost',before-w.minutes===2,'msg wraps',/next name coming, wrapping/.test(w.msg));
+  if(before-w.minutes!==2||!/next name coming, wrapping/.test(w.msg)) process.exit(1);
+  let sh=initialState(); sh.sluice='flood';
+  sh=reduce(sh,{type:'sluice',mode:'shut'});
+  const w0=sh.water; sh=reduce(sh,{type:'wait'});
+  console.log('shut still seeps',sh.water>w0,/seeps/.test(sh.msg));
+  if(!(sh.water>w0)||!/seeps/.test(sh.msg)) process.exit(1);
+}
+console.log('V7 FAIRNESS PASS');

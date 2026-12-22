@@ -21,12 +21,11 @@ export function tideName(minutesLeft){ return tideAt(minutesLeft).name; }
 // ledger page only lists the twelve tides in arrival order; matching the
 // engravings to that list is the player's deduction.
 export const CHAIN_TIDES = { ledger:'Low Ledger', bell:'Drowned Bell', key:'Key Water' };
-// The final lock is earned and live: the hoist answers the nearest
-// named tide still to come from the tide on the clock right now, then
+// The final lock is earned and live: the hoist answers the next named tide coming, counting the tide now and wrapping round past Open Sea from the tide on the clock right now, then
 // the next. Waiting changes the order. It only bites while the water
 // stands in the brass band on the depth pillar, so the keeper must
 // choose a sluice mode and a tide to wait for — guessing a fixed
-// permutation fails as the clock moves, and each wrong pull costs 4.
+// permutation fails as the clock moves, and each wrong pull costs 2.
 export const HOIST_BAND = {low:55, high:88};
 export function chainOrderNow(minutesLeft, pulled=[]){
   const now = tideIndex(minutesLeft);

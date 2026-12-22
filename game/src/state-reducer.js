@@ -1,7 +1,7 @@
 // Pure reducer: every escape-room decision lives here, render only reads it.
 // Time is spent only on consequential acts: turning the dial, typing
 // digits, reading, and innocent clicks are free. Brute force is dear —
-// a wrong code costs 3 minutes, wrong pressure 2, a wrong chain 4.
+// a wrong code costs 3 minutes, wrong pressure 2, a wrong chain 2.
 // Stall counts acts since the last milestone, so a stuck keeper can
 // really earn a hint (hints cost 3 minutes).
 import {KEYPAD_CODE,DIAL_TARGET,TOTAL_MINUTES,needleReading,chainOrderNow,inHoistBand,tideAt,TIDES,tideIndex}
@@ -14,7 +14,7 @@ export function initialState(){
     escaped:false,drowned:false,
     inv:{oil:false,key:false,page:false,crank:false},
     faults:{leak:false,jam:true,gauge:true},oiled:false,
-    msg:'The tide is coming in. Read the room.',focus:'room',shake:0};
+    msg:'Every act costs a minute. Read the room.',focus:'room',shake:0};
 }
 function minute(s){
   s.minutes--;
@@ -66,7 +66,7 @@ export function reduce(state,action){
     case 'sluice': {
       if(action.mode==='shut'){
         if(s.sluice==='shut') return refuse(s,'The sluice is already shut.');
-        s.sluice='shut'; return act(s,'Sluice shut. The room holds its breath.');
+        s.sluice='shut'; return act(s,'Sluice shut — but seep still creeps in, slow.');
       }
       if(s.sluice===action.mode)
         return refuse(s,'The sluice already runs that way.');
@@ -126,7 +126,7 @@ export function reduce(state,action){
         return milestone(s,`The ${action.chain} chain takes the strain.`);
       }
       s.chainPulled=[]; s.chainStep=0;
-      return blunder(s,'Wrong chain for this tide — the hoist resets.',4);
+      return blunder(s,'Wrong chain — pull the next name coming, wrapping round. Hoist resets.',2);
     }
     case 'hint': {
       if(s.stall<6&&!action.idle)
@@ -141,7 +141,7 @@ export function reduce(state,action){
       if(!s.drowned){
         const now=tideAt(s.minutes);
         const next=TIDES[Math.min(11,tideIndex(s.minutes)+1)];
-        const dir=s.sluice==='drain'?'falls':s.sluice==='flood'?'climbs':'creeps up';
+        const dir=s.sluice==='drain'?'falls':s.sluice==='flood'?'climbs':'still creeps up (shut seeps)';
         s.msg=`${now.name}: water ${dir}. Next tide, ${next.name}.`;
       }
       return s;
@@ -152,7 +152,7 @@ export function reduce(state,action){
 export function hintFor(s){
   if(!s.gateOpen) return 'Hint: low to high, count each rise.';
   if(!s.inv.crank) return 'Hint: take what the gate was guarding.';
-  if(!s.sealSolved) return 'Hint: rest is three; what does the needle say?';
+  if(!s.sealSolved) return 'Hint: the anchor stamp on your page marks the seal tide — count to it, then trust rest over the needle.';
   if(!s.inv.oil) return 'Hint: drain until the low shelf stands clear.';
   if(!s.oiled) return 'Hint: a dry chain wants the oil can.';
   if(!s.inv.key) return 'Hint: what the grate hides, high water lifts.';
