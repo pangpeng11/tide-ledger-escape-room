@@ -1,7 +1,8 @@
 // One room in a single frame: a stone lock-keeper's chamber with side
 // walls and a plank floor, the great hatch as its subject. Text
-// panels on the cover, honestly counted: the tide-table slab and the
-// satchel lid — two. Everything else is a physical object carrying a
+// panels on the cover, honestly counted: the tide-table slab, the
+// satchel lid, and the hatch inscription rail — three, no more.
+// Everything else is a physical object carrying a
 // short engraved inscription or a labelled button: hatch, chains,
 // gate, gauge, clock. Water is drawn behind the objects and only its
 // line crosses them, so no label is ever washed out.
@@ -15,7 +16,7 @@ import {drawWater,drawWaterline,drawDepthPillar,keyPos,oilPos} from './water-bud
 import {TIDES} from './ledger-twelve-tides.js';
 import {grade as gradeOf} from './state-reducer.js';
 
-export function drawRoom(c,s,t){
+export function drawRoom(c,s,t,muted=false){
   chamber(c,s);
   drawWater(c,s,t);          // behind every object: labels stay crisp
   drawTideTable(c,s);
@@ -28,7 +29,7 @@ export function drawRoom(c,s,t){
   drawDepthPillar(c,s);
   floatingThings(c,s,t);
   drawInventory(c,s);
-  actionButtons(c,s);
+  actionButtons(c,s,muted);
   if(s.focus==='ledger'&&s.inv.page) drawLedger(c,s);
   if(s.escaped||s.drowned) drawDebrief(c,s);
 }
@@ -147,8 +148,8 @@ function drawLedger(c,s){
     // own list, never spelled in a sentence
     if(i===6){
       c.strokeStyle='#7a1f1f'; c.lineWidth=4;
-      c.beginPath(); c.arc(x+292,y-12,26,0,Math.PI*2); c.stroke();
-      c.fillStyle='#7a1f1f'; c.font='700 30px Georgia,serif';
+      c.beginPath(); c.arc(x+292,y-12,30,0,Math.PI*2); c.stroke();
+      c.fillStyle='#7a1f1f'; c.font='700 36px Georgia,serif';
       c.textAlign='center'; c.fillText('\u2693',x+292,y-1);
       c.textAlign='left';
     }
@@ -167,6 +168,11 @@ function drawLedger(c,s){
   c.moveTo(400,fy+18); c.lineTo(378,fy+2); c.stroke();
   c.strokeStyle='rgba(40,60,70,.8)'; c.lineWidth=2; c.beginPath();
   c.moveTo(378,fy-8); c.lineTo(402,fy+12); c.lineTo(424,fy+2); c.stroke();
+  // same red anchor as the stamp and the gauge plate: one mark, three homes
+  c.strokeStyle='#7a1f1f'; c.lineWidth=3;
+  c.beginPath(); c.arc(438,fy-16,17,0,Math.PI*2); c.stroke();
+  c.fillStyle='#7a1f1f'; c.font='700 22px Georgia,serif'; c.textAlign='center';
+  c.fillText('\u2693',438,fy-8); c.textAlign='left';
   // arrow gauge -> clock -> brass band
   c.strokeStyle='#5a4632'; c.lineWidth=4;
   for(const ax of [478,742]){
@@ -206,13 +212,17 @@ function drawDebrief(c,s){
     ?`${s.minutes} minutes to spare`
     :s.minutes<=0?'out of minutes':`water at ${s.water}`,510,684);
   c.fillText(`${s.actions} actions \u00B7 ${s.hints} hints`,510,714);
-  c.font='22px Georgia,serif'; c.fillStyle='#9fd8d2';
-  c.fillText('press R to keep the chamber again',510,748);
+  c.fillStyle='#2a2118'; roundRect(c,RESTART_BTN.x,RESTART_BTN.y,RESTART_BTN.w,RESTART_BTN.h,12); c.fill();
+  c.strokeStyle='#f2c14e'; c.lineWidth=4;
+  roundRect(c,RESTART_BTN.x,RESTART_BTN.y,RESTART_BTN.w,RESTART_BTN.h,12); c.stroke();
+  c.fillStyle='#f7f0d8'; c.font='700 24px Georgia,serif'; c.textAlign='center';
+  c.fillText('\u21BB KEEP AGAIN',RESTART_BTN.x+RESTART_BTN.w/2,RESTART_BTN.y+34);
   c.textAlign='left';
 }
 
 // A swinging keeper's lamp over the hatch: the centre focus breathes.
 // Still mode passes t=0 through drawRoom callers, keeping shots exact.
+export const RESTART_BTN={x:510,y:716,w:250,h:50};
 export const HINT_BTN={x:24,y:700,w:168,h:62},
   WAIT_BTN={x:1088,y:700,w:168,h:62},
   MUTE_BTN={x:24,y:632,w:168,h:56};
@@ -234,8 +244,8 @@ function lampAndDrips(c,s){
 }
 // Hint, wait and sound are big labelled brass buttons: glyph plus
 // word, readable at thumbnail size, no hidden keys.
-function actionButtons(c,s){
-  const btns=[[HINT_BTN,'? HINT'],[WAIT_BTN,'\u231B WAIT'],[MUTE_BTN,'\u266A SOUND']];
+function actionButtons(c,s,muted){
+  const btns=[[HINT_BTN,'? HINT'],[WAIT_BTN,'\u231B WAIT'],[MUTE_BTN,muted?'\u2715 MUTED':'\u266A SOUND']];
   for(const [b,label] of btns){
     c.fillStyle='#2a2118'; roundRect(c,b.x,b.y,b.w,b.h,14); c.fill();
     c.strokeStyle='#f2c14e'; c.lineWidth=4;

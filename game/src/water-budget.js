@@ -42,6 +42,22 @@ export function drawDepthPillar(c,s){
   const bandTop=waterTopY(HOIST_BAND.high), bandBot=waterTopY(HOIST_BAND.low);
   c.fillStyle=inHoistBand(s.water)?'#57e6a9':'#c9a227';
   c.fillRect(x-13,bandTop,26,bandBot-bandTop);
+  // margin warning: the top of the band (80-88) is hatched amber, and
+  // standing in it raises a red warning triangle beside the pillar —
+  // the keeper sees the edge before the hoist slips past it
+  const warnTop=waterTopY(88), warnBot=waterTopY(80);
+  c.save(); c.beginPath(); c.rect(x-13,warnTop,26,warnBot-warnTop); c.clip();
+  c.strokeStyle='rgba(163,39,31,.85)'; c.lineWidth=4;
+  for(let hy=warnTop-20;hy<warnBot+20;hy+=12){
+    c.beginPath(); c.moveTo(x-16,hy); c.lineTo(x+16,hy+16); c.stroke(); }
+  c.restore();
+  if(s.water>=80){
+    c.fillStyle='#a3271f'; c.beginPath();
+    c.moveTo(x+34,warnTop-6); c.lineTo(x+58,warnTop+34); c.lineTo(x+10,warnTop+34);
+    c.closePath(); c.fill();
+    c.fillStyle='#fff3cf'; c.font='700 26px Georgia,serif'; c.textAlign='center';
+    c.fillText('!',x+34,warnTop+28); c.textAlign='left';
+  }
   c.fillStyle='#2a2118'; c.font='700 15px Georgia,serif'; c.textAlign='center';
   c.fillText(String(HOIST_BAND.high),x,bandTop+20);
   c.fillText(String(HOIST_BAND.low),x,bandBot-10);

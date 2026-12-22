@@ -2,7 +2,7 @@
 // session; actions only change state. Hints unlock after real stall:
 // six actions without a milestone, or 45 idle seconds. Press H.
 import {initialState,reduce} from './state-reducer.js';
-import {drawRoom,HINT_BTN,WAIT_BTN,MUTE_BTN} from './room-render.js';
+import {drawRoom,HINT_BTN,WAIT_BTN,MUTE_BTN,RESTART_BTN} from './room-render.js';
 import {keyAt,crankAt} from './lock-keypad-gate.js';
 import {chainAt} from './lock-chain-hoist.js';
 import {DIAL,DIAL_ARROWS,LEVERS} from './lock-pressure-dial.js';
@@ -48,7 +48,7 @@ function frame(t){
     lastDrawn=key;
     c.save();
     if(s.shake>0){ c.translate(Math.sin(t/18)*s.shake*.6,0); s.shake--; }
-    drawRoom(c,s,still?0:t);
+    drawRoom(c,s,still?0:t,muted);
     c.restore();
   }
   requestAnimationFrame(frame);
@@ -61,6 +61,9 @@ canvas.addEventListener('click',e=>{
   // The open page blocks the room: a click only closes it, never pulls
   // a chain or presses a key hidden behind the ledger.
   if(s.focus==='ledger') return act({type:'focus',focus:'room'});
+  if((s.escaped||s.drowned)&&mx>RESTART_BTN.x&&mx<RESTART_BTN.x+RESTART_BTN.w
+    &&my>RESTART_BTN.y&&my<RESTART_BTN.y+RESTART_BTN.h){
+    s=initialState(); lastProgressAt=performance.now(); return; }
   const k=keyAt(mx,my); if(k) return act({type:'key',digit:k});
   for(const ar of DIAL_ARROWS)
     if(Math.hypot(mx-ar.x,my-ar.y)<ar.r+8) return act({type:'dial',dir:ar.dir});

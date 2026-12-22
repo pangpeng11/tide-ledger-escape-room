@@ -32,10 +32,10 @@ export function drawInventory(c,s){
     // thumbnail size as proof of progress — no label text at all
     if(have){
       const gg=c.createRadialGradient(sx+61,y+92,6,sx+61,y+92,52);
-      gg.addColorStop(0,'rgba(242,193,78,.5)');
+      gg.addColorStop(0,'rgba(242,193,78,.75)');
       gg.addColorStop(1,'rgba(242,193,78,0)');
       c.fillStyle=gg; roundRect(c,sx+4,y+62,114,60,10); c.fill();
-      drawIcon(c,sl.id,sx+61,y+92,have);
+      c.save(); c.translate(sx+61,y+92); c.scale(1.35,1.35); drawIcon(c,sl.id,0,0,have); c.restore();
     }else{
       c.strokeStyle='#4a6a70'; c.lineWidth=4;
       c.beginPath(); c.arc(sx+61,y+84,11,Math.PI*.15,Math.PI*1.25); c.stroke();

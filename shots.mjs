@@ -75,6 +75,7 @@ const frames=()=>page.evaluate(()=>new Promise(res=>{
   const step=()=>{ n++; if(performance.now()-t0<600) requestAnimationFrame(step); else res(n); };
   requestAnimationFrame(step);
 }));
+await frames(); await frames(); // warm up throttled CPU before measuring
 const f1=await frames();
 for(let i=0;i<20;i++) await page.keyboard.press(i%2?'ArrowLeft':'ArrowRight');
 const f2=await frames();
@@ -127,8 +128,13 @@ s=await state();
 console.log('final lock played',JSON.stringify({escaped:s.escaped,
   minutes:s.minutes,water:s.water,pulled:s.chainPulled}));
 await shot('4-escape.jpg');           // debrief with real action count
+s=await state(); if(!s.escaped||s.actions===0) process.exit(1);
+await click(635,741);                 // KEEP AGAIN button on end screen
 s=await state();
-console.log('playtest',JSON.stringify({escaped:s.escaped,minutes:s.minutes,
+console.log('restart click resets:',!s.escaped&&s.minutes===32);
+if(s.escaped||s.minutes!==32) process.exit(1);
+s=await state();
+console.log('playtest after restart-click check',JSON.stringify({escaped:s.escaped,minutes:s.minutes,
   water:s.water,fails:s.fails,actions:s.actions,hints:s.hints}),'errors',errors);
 await browser.close(); server.close();
 for(const n of ['1-cover.jpg','2-ledger.jpg','3-flood.jpg','4-escape.jpg']){
@@ -136,5 +142,5 @@ for(const n of ['1-cover.jpg','2-ledger.jpg','3-flood.jpg','4-escape.jpg']){
   console.log(n,b,'bytes');
   if(b>262144) process.exit(1);
 }
-if(errors||!s.escaped||s.actions===0) process.exit(1);
+if(errors) process.exit(1);
 console.log('SHOTS+PLAYTEST PASS');

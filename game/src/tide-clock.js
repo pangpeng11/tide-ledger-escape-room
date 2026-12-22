@@ -13,7 +13,9 @@ export function drawTideClock(c,s){
   c.font='700 56px Georgia,serif';
   c.fillText(String(Math.max(0,s.minutes)),x,y+12);
   c.font='700 16px Georgia,serif'; c.fillStyle='#5a4632';
-  c.fillText('MINUTES',x,y+36);
+  c.fillText('MINUTES',x,y+32);
+  c.font='700 13px Georgia,serif'; c.fillStyle='#a3271f';
+  c.fillText('EACH ACT \u22121 MIN',x,y+50);
   c.font='700 21px Georgia,serif'; c.fillStyle='#9fd8d2';
   c.fillText(tideAt(s.minutes).name.toUpperCase(),x,y+r+32);
   // flow chevrons: how hard this tide pushes the water, seen not

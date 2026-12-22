@@ -99,9 +99,15 @@ export function drawChainHoist(c,s){
     c.beginPath(); c.moveTo(478,y+h-42); c.lineTo(478,y+h-53);
     c.moveTo(478,y+h-42); c.lineTo(487,y+h-37); c.stroke();
     c.fillStyle='#e8d9a8'; c.font='700 25px Georgia,serif'; c.textAlign='center';
-    c.fillText('NEAREST NAME FIRST',648,y+h-33);
-    c.fillStyle='#c9a227'; c.fillRect(792,y+h-58,14,34);
-    c.fillStyle='#57e6a9'; c.fillRect(792,y+h-46,14,12);
+    c.fillText('NEXT NAME COMING',648,y+h-33);
+    // wrap arrow: the order wraps round past the last tide
+    c.strokeStyle='#e8d9a8'; c.lineWidth=4;
+    c.beginPath(); c.arc(806,y+h-42,13,-.4,4.4); c.stroke();
+    c.fillStyle='#e8d9a8'; c.beginPath();
+    c.moveTo(819,y+h-48); c.lineTo(806,y+h-58); c.lineTo(804,y+h-42);
+    c.closePath(); c.fill();
+    c.fillStyle='#c9a227'; c.fillRect(836,y+h-58,14,34);
+    c.fillStyle='#57e6a9'; c.fillRect(836,y+h-46,14,12);
   }
   c.textAlign='left';
 }

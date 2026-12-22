@@ -19,12 +19,14 @@ export function drawPressureDial(c,s){
   // inscription engraved on the pipe plate over the gauge, carrying
   // the ledger-page glyph: the page is this lock's clue, the needle
   // is not to be trusted — the offset itself is never stated
-  c.fillStyle='#f2e6c4'; roundRect(c,x-152,y-r-52,20,26,3); c.fill();
-  c.strokeStyle='#8a6d2f'; c.lineWidth=2;
-  [-6,0,6].forEach(dy=>{ c.beginPath();
-    c.moveTo(x-147,y-r-39+dy); c.lineTo(x-137,y-r-39+dy); c.stroke(); });
+  // red anchor disc: the same stamp that marks the seal tide on the
+  // earned page, riveted here so gauge and page visibly belong together
+  c.strokeStyle='#7a1f1f'; c.lineWidth=4;
+  c.beginPath(); c.arc(x-118,y-r-38,19,0,Math.PI*2); c.stroke();
+  c.fillStyle='#7a1f1f'; c.font='700 24px Georgia,serif'; c.textAlign='center';
+  c.fillText('\u2693',x-118,y-r-29);
   c.fillStyle='#e8d9a8'; c.font='700 20px Georgia,serif'; c.textAlign='center';
-  c.fillText('TRUE REST \u00B7 FALSE NEEDLE',x+22,y-r-30);
+  c.fillText('TRUE REST \u00B7 FALSE NEEDLE',x+34,y-r-30);
   // iron pipe behind the gauge
   c.fillStyle='#24343c'; c.fillRect(x-26,y+r-6,52,66);
   c.fillStyle='#101d24'; c.beginPath(); c.arc(x,y,r+16,0,Math.PI*2); c.fill();
@@ -79,6 +81,7 @@ export function drawPressureDial(c,s){
   }
   c.textAlign='left';
   if(s.faults.leak) burstSeal(c,s);
+  if(s.sluice==='shut') seepDrips(c,s);
   for(const lv of LEVERS) lever(c,lv,s.sluice===lv.mode);
 }
 function lever(c,lv,on){
@@ -100,4 +103,16 @@ function burstSeal(c,s){
   for(let i=0;i<5;i++){ c.beginPath(); c.moveTo(x,y-8+i*4);
     c.quadraticCurveTo(x+44,y-26+i*12,x+74,y+16+i*16); c.stroke(); }
   c.textAlign='left';
+}
+
+// Shut is not sealed: seep drips from the pipe joint while shut, so
+// the slow rise is seen, not just told.
+function seepDrips(c,s){
+  c.fillStyle='rgba(160,230,235,.9)';
+  for(let i=0;i<4;i++){
+    const dy=492+((s.actions*23+i*31)%64);
+    c.beginPath(); c.arc(214,dy,3.4,0,Math.PI*2); c.fill();
+  }
+  c.fillStyle='#9fd8d2'; c.font='700 17px Georgia,serif'; c.textAlign='center';
+  c.fillText('SEEP',214,606); c.textAlign='left';
 }
