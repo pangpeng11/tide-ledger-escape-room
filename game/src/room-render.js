@@ -1,10 +1,11 @@
 // One room in a single frame: a stone lock-keeper's chamber with side
 // walls and a plank floor, the great hatch as its subject. Text
-// panels on the cover, honestly counted: the tide-table slab, the
-// satchel lid, and the hatch inscription rail — three, no more.
-// Everything else is a physical object carrying a
-// short engraved inscription or a labelled button: hatch, chains,
-// gate, gauge, clock. Water is drawn behind the objects and only its
+// Text surfaces on the cover, honestly counted with message, clock
+// and buttons included: (1) the tide-table slab, (2) the satchel lid
+// carrying the message and named slots, (3) the clock disc. Buttons
+// and levers are glyph-only brass; locks carry only their own
+// markings (digits, numerals, chain names, REST pin). Water is
+// drawn behind the objects and only its
 // line crosses them, so no label is ever washed out.
 import {drawTideClock,roundRect} from './tide-clock.js';
 import {drawTideTable} from './clue-tide-table.js';
@@ -39,9 +40,9 @@ function chamber(c,s){
   g.addColorStop(0,'#1a3a46'); g.addColorStop(.62,'#123a44'); g.addColorStop(1,'#0a2029');
   c.fillStyle=g; c.fillRect(120,40,1040,580);
   c.strokeStyle='rgba(160,210,205,.07)'; c.lineWidth=2;
-  for(let y=96;y<620;y+=58){ c.beginPath(); c.moveTo(120,y); c.lineTo(1160,y); c.stroke(); }
-  for(let row=0;row<10;row++) for(let x=120+(row%2)*70;x<1160;x+=140){
-    c.beginPath(); c.moveTo(x,row*58+96); c.lineTo(x,row*58+154); c.stroke();
+  for(let y=96;y<620;y+=116){ c.beginPath(); c.moveTo(120,y); c.lineTo(1160,y); c.stroke(); }
+  for(let row=0;row<5;row++) for(let x=120+(row%2)*70;x<1160;x+=140){
+    c.beginPath(); c.moveTo(x,row*116+96); c.lineTo(x,row*116+212); c.stroke();
   }
   // side walls in perspective: the chamber has depth, not a backdrop
   c.fillStyle='#0d2833';
@@ -87,17 +88,6 @@ function chamber(c,s){
   c.fillStyle='rgba(201,162,39,.35)';
   c.fillRect(344,40,30,10); c.fillRect(906,40,30,10);
   c.fillRect(344,610,30,10); c.fillRect(906,610,30,10);
-  for(const bx of [52,116]){
-    c.fillStyle='#3a2d1a'; roundRect(c,bx,556,54,72,10); c.fill();
-    c.strokeStyle='#8a6d2f'; c.lineWidth=4;
-    c.beginPath(); c.moveTo(bx,576); c.lineTo(bx+54,576);
-    c.moveTo(bx,608); c.lineTo(bx+54,608); c.stroke();
-  }
-  c.strokeStyle='#24343c'; c.lineWidth=18;
-  c.beginPath(); c.moveTo(374,120); c.lineTo(374,514); c.stroke();
-  c.strokeStyle='rgba(201,162,39,.5)'; c.lineWidth=4;
-  for(const py of [200,340,480]){ c.beginPath();
-    c.moveTo(362,py); c.lineTo(386,py); c.stroke(); }
   lampAndDrips(c,s);
 }
 function shelfAndGrate(c,s,t){
@@ -245,13 +235,13 @@ function lampAndDrips(c,s){
 // Hint, wait and sound are big labelled brass buttons: glyph plus
 // word, readable at thumbnail size, no hidden keys.
 function actionButtons(c,s,muted){
-  const btns=[[HINT_BTN,'? HINT'],[WAIT_BTN,'\u231B WAIT'],[MUTE_BTN,muted?'\u2715 MUTED':'\u266A SOUND']];
+  const btns=[[HINT_BTN,'?'],[WAIT_BTN,'\u231B'],[MUTE_BTN,muted?'\u2715':'\u266A']];
   for(const [b,label] of btns){
     c.fillStyle='#2a2118'; roundRect(c,b.x,b.y,b.w,b.h,14); c.fill();
     c.strokeStyle='#f2c14e'; c.lineWidth=4;
     roundRect(c,b.x,b.y,b.w,b.h,14); c.stroke();
-    c.fillStyle='#f7f0d8'; c.font='700 28px Georgia,serif';
-    c.textAlign='center'; c.fillText(label,b.x+b.w/2,b.y+b.h/2+10);
+    c.fillStyle='#f7f0d8'; c.font='700 44px Georgia,serif';
+    c.textAlign='center'; c.fillText(label,b.x+b.w/2,b.y+b.h/2+16);
   }
   c.textAlign='left';
 }

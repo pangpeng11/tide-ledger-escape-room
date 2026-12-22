@@ -35,12 +35,19 @@ export function drawInventory(c,s){
       gg.addColorStop(0,'rgba(242,193,78,.75)');
       gg.addColorStop(1,'rgba(242,193,78,0)');
       c.fillStyle=gg; roundRect(c,sx+4,y+62,114,60,10); c.fill();
-      c.save(); c.translate(sx+61,y+92); c.scale(1.35,1.35); drawIcon(c,sl.id,0,0,have); c.restore();
+      c.save(); c.translate(sx+61,y+86); c.scale(1.25,1.25); drawIcon(c,sl.id,0,0,have); c.restore();
     }else{
       c.strokeStyle='#4a6a70'; c.lineWidth=4;
-      c.beginPath(); c.arc(sx+61,y+84,11,Math.PI*.15,Math.PI*1.25); c.stroke();
-      c.beginPath(); c.moveTo(sx+61,y+73); c.lineTo(sx+61,y+64); c.stroke();
+      c.beginPath(); c.arc(sx+61,y+80,11,Math.PI*.15,Math.PI*1.25); c.stroke();
+      c.beginPath(); c.moveTo(sx+61,y+69); c.lineTo(sx+61,y+62); c.stroke();
     }
+    // every slot is named, found or not; a used thing carries a
+    // green tick so the satchel shows work done, not just loot
+    const used=(sl.id==='oil'&&s.oiled)||(sl.id==='page'&&s.pageRead)
+      ||(sl.id==='crank'&&s.sealSolved)||(sl.id==='key'&&s.escaped);
+    c.fillStyle=have?'#f7f0d8':'#7d9aa0'; c.textAlign='center';
+    c.font='700 15px Georgia,serif';
+    c.fillText(sl.label+(used?' \u2713':''),sx+61,y+120);
   });
   c.textAlign='left';
 }

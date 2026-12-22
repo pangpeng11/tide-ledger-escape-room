@@ -99,10 +99,20 @@ canvas.addEventListener('click',e=>{
       msg:'Satchel: click the oil to oil the chain, the page to read it.'});
   }
 });
+let restartArmedAt=-1e9;
 addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey) return; // Ctrl+S must never pull a chain
   const key=e.key.toLowerCase();
   if(key==='m'){ muted=!muted; return; }
-  if(key==='r'){ s=initialState(); lastProgressAt=performance.now(); return; }
+  if(key==='r'){
+    const live=!s.escaped&&!s.drowned&&s.actions>0;
+    if(live&&performance.now()-restartArmedAt>3000){
+      restartArmedAt=performance.now();
+      act({type:'focus',focus:s.focus,msg:'Abandon this run? Press R again to restart.'});
+      return;
+    }
+    restartArmedAt=0; s=initialState(); lastProgressAt=performance.now(); return;
+  }
   if(s.focus==='ledger'){ if(key==='l') act({type:'focus',focus:'room'}); return; }
   if(/^[0-9]$/.test(e.key)) act({type:'key',digit:e.key});
   else if(e.key==='ArrowRight'||e.key==='ArrowUp') act({type:'dial',dir:1});

@@ -10,9 +10,9 @@ export const DIAL_ARROWS=[
   {x:294,y:420,r:34,dir:1,glyph:'+'},
 ];
 export const LEVERS = [
-  {mode:'drain',x:24, y:514,w:120,h:54,label:'\u2193 DRAIN'},
-  {mode:'shut', x:152,y:514,w:116,h:54,label:'\u25A0 SHUT'},
-  {mode:'flood',x:276,y:514,w:120,h:54,label:'\u2191 FLOOD'},
+  {mode:'drain',x:24, y:514,w:120,h:54,label:'\u2193'},
+  {mode:'shut', x:152,y:514,w:116,h:54,label:'\u25A0'},
+  {mode:'flood',x:276,y:514,w:120,h:54,label:'\u2191'},
 ];
 export function drawPressureDial(c,s){
   const {x,y,r}=DIAL;
@@ -21,27 +21,35 @@ export function drawPressureDial(c,s){
   // is not to be trusted — the offset itself is never stated
   // red anchor disc: the same stamp that marks the seal tide on the
   // earned page, riveted here so gauge and page visibly belong together
-  c.strokeStyle='#7a1f1f'; c.lineWidth=4;
-  c.beginPath(); c.arc(x-118,y-r-38,19,0,Math.PI*2); c.stroke();
-  c.fillStyle='#7a1f1f'; c.font='700 24px Georgia,serif'; c.textAlign='center';
-  c.fillText('\u2693',x-118,y-r-29);
-  c.fillStyle='#e8d9a8'; c.font='700 20px Georgia,serif'; c.textAlign='center';
-  c.fillText('TRUE REST \u00B7 FALSE NEEDLE',x+34,y-r-30);
   // iron pipe behind the gauge
   c.fillStyle='#24343c'; c.fillRect(x-26,y+r-6,52,66);
   c.fillStyle='#101d24'; c.beginPath(); c.arc(x,y,r+16,0,Math.PI*2); c.fill();
   c.strokeStyle='#8a6d2f'; c.lineWidth=6;
   c.beginPath(); c.arc(x,y,r+16,0,Math.PI*2); c.stroke();
   c.fillStyle='#e9dcbc'; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill();
+  // red anchor stamped on the face: same mark as the page's seal stamp
+  c.strokeStyle='#7a1f1f'; c.lineWidth=3;
+  c.beginPath(); c.arc(x-46,y-46,16,0,Math.PI*2); c.stroke();
+  c.fillStyle='#7a1f1f'; c.font='700 20px Georgia,serif'; c.textAlign='center';
+  c.fillText('\u2693',x-46,y-39);
   for(let i=0;i<=10;i++){
     const a=Math.PI*0.75+i*(Math.PI*1.5/10);
     c.strokeStyle='#5a4632'; c.lineWidth=i%5===0?5:3;
     c.beginPath();
     c.moveTo(x+Math.cos(a)*(r-14),y+Math.sin(a)*(r-14));
     c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r); c.stroke();
-    c.fillStyle='#2a2118'; c.font='700 22px Georgia,serif'; c.textAlign='center';
+    c.fillStyle='#2a2118'; c.font='700 25px Georgia,serif'; c.textAlign='center';
     c.fillText(String(i),x+Math.cos(a)*(r-36),y+Math.sin(a)*(r-36)+7);
   }
+  // permanent ghost needle pinned where the needle rested (reading 1
+  // at true REST 3): turning the dial can never destroy the offset clue
+  const ga=Math.PI*0.75+1*(Math.PI*1.5/10);
+  c.strokeStyle='rgba(90,70,50,.55)'; c.lineWidth=5; c.setLineDash([6,5]);
+  c.beginPath(); c.moveTo(x,y);
+  c.lineTo(x+Math.cos(ga)*(r-18),y+Math.sin(ga)*(r-18)); c.stroke();
+  c.setLineDash([]);
+  c.fillStyle='#5a4632'; c.beginPath();
+  c.arc(x+Math.cos(ga)*(r-12),y+Math.sin(ga)*(r-12),7,0,Math.PI*2); c.fill();
   // the needle shows the cracked reading, not the true pressure
   const shown=needleReading(s.dial);
   const a=Math.PI*0.75+shown*(Math.PI*1.5/10);
@@ -55,7 +63,7 @@ export function drawPressureDial(c,s){
   // REST 3 engraved on the gauge face itself: true rest pressure,
   // needle sits at 1, the error is the player's to derive. The seal
   // pressure is only on the earned page — no redundant clue.
-  c.fillStyle='#5a4632'; c.font='700 19px Georgia,serif'; c.textAlign='center';
+  c.fillStyle='#5a4632'; c.font='700 24px Georgia,serif'; c.textAlign='center';
   c.fillText('REST 3',x,y+r-16); c.textAlign='left';
   // turn affordance: a spoked handle over the hub, click either cheek
   c.strokeStyle='#8a6d2f'; c.lineWidth=6;
@@ -88,7 +96,7 @@ function lever(c,lv,on){
   c.fillStyle=on?'#1d6b4f':'#24343c'; roundRect(c,lv.x,lv.y,lv.w,lv.h,10); c.fill();
   c.strokeStyle=on?'#57e6a9':'#8a6d2f'; c.lineWidth=3;
   roundRect(c,lv.x,lv.y,lv.w,lv.h,10); c.stroke();
-  c.fillStyle='#f7f0d8'; c.font='700 24px Georgia,serif'; c.textAlign='center';
+  c.fillStyle='#f7f0d8'; c.font='700 40px Georgia,serif'; c.textAlign='center';
   c.fillText(lv.label,lv.x+lv.w/2,lv.y+lv.h/2+9); c.textAlign='left';
 }
 
@@ -113,6 +121,4 @@ function seepDrips(c,s){
     const dy=492+((s.actions*23+i*31)%64);
     c.beginPath(); c.arc(214,dy,3.4,0,Math.PI*2); c.fill();
   }
-  c.fillStyle='#9fd8d2'; c.font='700 17px Georgia,serif'; c.textAlign='center';
-  c.fillText('SEEP',214,606); c.textAlign='left';
 }

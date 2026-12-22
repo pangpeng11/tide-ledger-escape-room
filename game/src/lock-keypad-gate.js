@@ -28,13 +28,9 @@ export function drawKeypadGate(c,s){
   // keypad glyph: it names the clue and the operation, never the code
   c.fillStyle='#f2c14e';
   for(let r=0;r<3;r++) for(let q=0;q<3;q++)
-    c.fillRect(x+24+q*13,y+126+r*13,9,9);
-  c.fillStyle='#e8d9a8'; c.font='700 24px Georgia,serif'; c.textAlign='center';
-  c.fillText('COUNT EACH RISE',x+w/2+30,y+154);
+    c.fillRect(x+w/2-26+q*20,y+124+r*20,14,14);
   // keypad plate
   const k=KEYPAD;
-  c.fillStyle='#2a2118'; roundRect(c,k.x-12,k.y-64,k.w+24,k.h+84,14); c.fill();
-  c.strokeStyle='#c9a227'; c.lineWidth=4; roundRect(c,k.x-12,k.y-64,k.w+24,k.h+84,14); c.stroke();
   c.fillStyle='#07151c'; roundRect(c,k.x+14,k.y-50,k.w-28,42,8); c.fill();
   c.fillStyle='#57e6a9'; c.font='700 34px monospace';
   c.fillText(s.gateOpen?'O P E N':(s.keypad+'····').slice(0,4).split('').join(' '),k.x+k.w/2,k.y-18);

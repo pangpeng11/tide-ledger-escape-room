@@ -58,16 +58,13 @@ export function drawDepthPillar(c,s){
     c.fillStyle='#fff3cf'; c.font='700 26px Georgia,serif'; c.textAlign='center';
     c.fillText('!',x+34,warnTop+28); c.textAlign='left';
   }
-  c.fillStyle='#2a2118'; c.font='700 15px Georgia,serif'; c.textAlign='center';
+  c.fillStyle='#2a2118'; c.font='700 19px Georgia,serif'; c.textAlign='center';
   c.fillText(String(HOIST_BAND.high),x,bandTop+20);
   c.fillText(String(HOIST_BAND.low),x,bandBot-10);
   for(const mark of [25,70]){
     const y=waterTopY(mark);
     c.strokeStyle='#f7f0d8'; c.lineWidth=3;
     c.beginPath(); c.moveTo(x-20,y); c.lineTo(x+20,y); c.stroke();
-    // the shelf and key heights, labelled on the pillar itself
-    c.fillStyle='#f7f0d8'; c.font='700 16px Georgia,serif';
-    c.textAlign='center'; c.fillText(String(mark),x,y-8);
   }
   const py=waterTopY(s.water);
   c.fillStyle='#fff3cf'; c.beginPath();

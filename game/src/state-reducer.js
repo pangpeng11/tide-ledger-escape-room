@@ -13,8 +13,8 @@ export function initialState(){
     keypad:'',gateOpen:false,dial:3,sluice:'shut',chainStep:0,chainPulled:[],
     escaped:false,drowned:false,
     inv:{oil:false,key:false,page:false,crank:false},
-    faults:{leak:false,jam:true,gauge:true},oiled:false,
-    msg:'Every act costs a minute. Read the room.',focus:'room',shake:0};
+    faults:{leak:false,jam:true,gauge:true},oiled:false,pageRead:false,
+    msg:'Locked in. Open the hatch \u2014 each act costs a minute.',focus:'room',shake:0};
 }
 function minute(s){
   s.minutes--;
@@ -43,7 +43,8 @@ export function reduce(state,action){
     case 'focus':
       if(action.focus==='ledger'&&!s.inv.page)
         return refuse(s,'No page yet. The ledger is locked away.');
-      s.focus=action.focus; if(action.msg) s.msg=action.msg; return s;
+      s.focus=action.focus; if(action.focus==='ledger') s.pageRead=true;
+      if(action.msg) s.msg=action.msg; return s;
     case 'read-table':
       s.msg='Low water, high water. The gate counts the rise.'; return s;
     case 'key': {

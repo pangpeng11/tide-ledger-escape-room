@@ -65,6 +65,20 @@ await page.keyboard.press('z');        // DRAIN at wrong pressure
 s=await state();
 console.log('seal warning, no leak:',s.sealWarned,!s.faults.leak);
 if(!s.sealWarned||s.faults.leak) process.exit(1);
+// Ctrl+S must not pull the key chain; R needs a confirming second press
+await page.keyboard.press('Control+s');
+s=await state();
+console.log('ctrl+s no chain:',s.chainStep===0&&s.actions===1);
+if(s.chainStep!==0) process.exit(1);
+await page.keyboard.press('r');
+s=await state();
+console.log('r asks first:',s.sealWarned===true);
+if(!s.sealWarned) process.exit(1);
+await page.keyboard.press('r');
+s=await state();
+console.log('second r restarts:',s.minutes===32&&!s.sealWarned);
+if(s.minutes!==32||s.sealWarned) process.exit(1);
+await page.keyboard.press('z');        // re-warn for the checks below
 await page.keyboard.press('m');
 const muted=await page.evaluate(()=>window.__tideLedger.muted);
 console.log('mute toggles:',muted); if(!muted) process.exit(1);
@@ -84,11 +98,11 @@ if(f2>f1*1.8+10) process.exit(1);
 
 // --- the real playthrough that becomes the screenshots ---
 await page.goto(`http://127.0.0.1:${port}/index.html?still=1`);
+await shot('1-cover.jpg');            // cover: locked hatch subject, premise
+                                      // on the satchel lid, named empty slots
 await click(180,150);                 // read the tide table: count the rises
 await page.keyboard.type('4173');     // gate opens, page earned
 await page.keyboard.press(' ');       // space: take the crank
-await shot('1-cover.jpg');            // cover: hatch subject, first lock
-                                      // fallen, page+crank glowing found
 for(let i=0;i<4;i++) await click(294,420); // dial + arrow: needle 1 -> 5
 s=await state();
 console.log('needle check dial',s.dial,'crank',s.inv.crank);

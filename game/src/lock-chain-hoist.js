@@ -4,9 +4,9 @@
 import {roundRect} from './tide-clock.js';
 import {CHAIN_TIDES,inHoistBand} from './ledger-twelve-tides.js';
 export const CHAINS=[
-  {id:'bell',  x:520},
+  {id:'bell',  x:498},
   {id:'key',   x:640},
-  {id:'ledger',x:760},
+  {id:'ledger',x:782},
 ];
 export const HATCH={x:380,y:34,w:520,h:478};
 export function drawChainHoist(c,s){
@@ -67,15 +67,15 @@ export function drawChainHoist(c,s){
   if(!s.escaped) CHAINS.forEach(ch=>{
     const done=(s.chainPulled||[]).includes(ch.id);
     c.strokeStyle=done?'#57e6a9':'#c8d8da'; c.lineWidth=4;
-    for(let ly=y+128;ly<y+272;ly+=22){
+    for(let ly=y+128;ly<y+238;ly+=22){
       c.beginPath(); c.ellipse(ch.x,ly,8,12,0,0,Math.PI*2); c.stroke(); }
-    drawToken(c,ch.id,ch.x,y+306,done);
+    drawToken(c,ch.id,ch.x,y+258,done);
     // evidence engraved on the token itself: a tide name to match
     // against the ledger page's list, in arrival order
-    c.fillStyle=done?'#57e6a9':'#e8d9a8'; c.font='700 26px Georgia,serif';
+    c.fillStyle=done?'#57e6a9':'#e8d9a8'; c.font='700 27px Georgia,serif';
     c.textAlign='center';
     const words=CHAIN_TIDES[ch.id].toUpperCase().split(' ');
-    c.fillText(words[0],ch.x,y+366); c.fillText(words[1],ch.x,y+397);
+    c.fillText(words[0],ch.x,y+308); c.fillText(words[1],ch.x,y+340);
   });
   // progress medallions on the arch: gate, seal, hoist — big filled
   // discs as each lock falls, hollow while it still holds
@@ -98,8 +98,6 @@ export function drawChainHoist(c,s){
     c.beginPath(); c.arc(478,y+h-42,15,0,Math.PI*2); c.stroke();
     c.beginPath(); c.moveTo(478,y+h-42); c.lineTo(478,y+h-53);
     c.moveTo(478,y+h-42); c.lineTo(487,y+h-37); c.stroke();
-    c.fillStyle='#e8d9a8'; c.font='700 25px Georgia,serif'; c.textAlign='center';
-    c.fillText('NEXT NAME COMING',648,y+h-33);
     // wrap arrow: the order wraps round past the last tide
     c.strokeStyle='#e8d9a8'; c.lineWidth=4;
     c.beginPath(); c.arc(806,y+h-42,13,-.4,4.4); c.stroke();
@@ -131,6 +129,6 @@ function drawToken(c,id,x,y,done){
 }
 export function chainAt(mx,my){
   for(const ch of CHAINS)
-    if(mx>ch.x-58&&mx<ch.x+58&&my>250&&my<450) return ch.id;
+    if(mx>ch.x-58&&mx<ch.x+58&&my>220&&my<430) return ch.id;
   return null;
 }

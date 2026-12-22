@@ -15,18 +15,18 @@ export function drawTideTable(c,s){
   c.fillStyle='#f2c14e';
   for(let r=0;r<3;r++) for(let q=0;q<3;q++)
     c.fillRect(x+22+q*13,y+24+r*13,9,9);
-  c.fillStyle='#f4e3b2'; c.font='700 26px Georgia,serif'; c.textAlign='center';
+  c.fillStyle='#f4e3b2'; c.font='700 30px Georgia,serif'; c.textAlign='center';
   c.fillText('TIDE TABLE', x+w/2+20, y+40);
-  c.font='700 19px Georgia,serif'; c.fillStyle='#9fd8d2';
-  c.fillText('\u2193 LOW', x+176, y+74);
-  c.fillText('\u2191 HIGH', x+248, y+74);
+  c.font='700 23px Georgia,serif'; c.fillStyle='#9fd8d2';
+  c.fillText('\u2193 LOW', x+166, y+74);
+  c.fillText('\u2191 HIGH', x+256, y+74);
   TIDE_TABLE.forEach((row,i)=>{
     const ry=y+122+i*44;
-    c.fillStyle='#9fd8d2'; c.font='21px Georgia,serif'; c.textAlign='left';
+    c.fillStyle='#9fd8d2'; c.font='700 24px Georgia,serif'; c.textAlign='left';
     c.fillText(row.label, x+24, ry);
-    c.fillStyle='#f7f0d8'; c.font='700 38px Georgia,serif'; c.textAlign='center';
-    c.fillText(String(row.low), x+176, ry);
-    c.fillText(String(row.high), x+248, ry);
+    c.fillStyle='#f7f0d8'; c.font='700 44px Georgia,serif'; c.textAlign='center';
+    c.fillText(String(row.low), x+166, ry);
+    c.fillText(String(row.high), x+256, ry);
     c.strokeStyle='rgba(159,216,210,.35)'; c.lineWidth=2;
     c.beginPath(); c.moveTo(x+196,ry-12); c.lineTo(x+222,ry-12); c.stroke();
     c.beginPath(); c.moveTo(x+222,ry-12); c.lineTo(x+214,ry-18);
